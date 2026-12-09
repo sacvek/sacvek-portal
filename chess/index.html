@@ -293,15 +293,38 @@ const params = new URLSearchParams(location.search);
 const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
 let gameId = params.get("game") || "";
 let API = "";
+let needServer = false;
+const SERVER_INFO = [
+  "https://api.github.com/repos/sacvek/sacvek-portal/contents/server.json?ref=server",
+  "https://raw.githubusercontent.com/sacvek/sacvek-portal/server/server.json",
+];
 if (!gameId && startParam) {
+  const short = startParam.match(/^chess(?:-([0-9a-f]{4,32}))?$/i);
   const cut = startParam.indexOf("_");
-  if (cut > 0) {
+  if (short) {
+    gameId = short[1] || "";
+    needServer = true;
+  } else if (cut > 0) {
     gameId = startParam.slice(0, cut);
     const host = startParam.slice(cut + 1).replace(/_/g, ".");
     if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host)) API = "https://" + host + "/";
   } else {
     gameId = startParam;
   }
+}
+
+async function findServer() {
+  for (const url of SERVER_INFO) {
+    try {
+      const res = await fetch(url, { headers: { Accept: "application/vnd.github.raw+json" }, cache: "no-store" });
+      if (!res.ok) continue;
+      const info = await res.json();
+      if (info && typeof info.api === "string" && /^https:\/\/[a-z0-9.-]+(\/|$)/i.test(info.api)) {
+        return info.api.replace(/\/?$/, "/");
+      }
+    } catch (e) {}
+  }
+  return null;
 }
 
 let S = null;
@@ -918,6 +941,24 @@ $("splashPiece").appendChild(Object.assign(pieceEl("N"), { style: "width:64px;he
   if (!inTg && !linkToken) {
     $("splashText").textContent = "Открой доску через Telegram — кнопкой «Открыть доску» под партией.";
     return;
+  }
+  if (needServer) {
+    $("splashText").textContent = "Ищу сервер…";
+    const found = await findServer();
+    if (!found) {
+      $("splashText").textContent = "Сервер бота сейчас недоступен. Попробуй через минуту.";
+      return;
+    }
+    API = found;
+    $("splashText").textContent = "Загружаю партию…";
+  }
+  if (!gameId && needServer) {
+    try {
+      gameId = (await api("api/active")).game;
+    } catch (e) {
+      $("splashText").textContent = e.message;
+      return;
+    }
   }
   if (!gameId) {
     $("splashText").textContent = "Не понял, какую партию открыть.";
