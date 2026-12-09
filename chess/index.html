@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Шахматы</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0e1a;
+  --glass: rgba(255, 255, 255, 0.06);
+  --glass-strong: rgba(255, 255, 255, 0.1);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #f2f3fa;
+  --muted: rgba(242, 243, 250, 0.55);
+  --accent: #8b7bff;
+  --accent-2: #4fd1c5;
+  --light: #e6e9f2;
+  --dark: #8391bd;
+  --last: rgba(255, 210, 90, 0.5);
+  --sel: rgba(110, 200, 255, 0.55);
+  --danger: #ff6b81;
+  --radius: 18px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .55; z-index: 0; pointer-events: none; }
+.b1 { width: 320px; height: 320px; background: #5b4bff; top: -90px; left: -90px; }
+.b2 { width: 280px; height: 280px; background: #13b5a6; bottom: -80px; right: -70px; opacity: .4; }
+.b3 { width: 200px; height: 200px; background: #ff5fa2; top: 45%; left: 60%; opacity: .22; }
+
+.app {
+  position: relative; z-index: 1;
+  max-width: 520px; margin: 0 auto;
+  padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+.player { display: flex; align-items: center; gap: 12px; padding: 10px 14px; transition: box-shadow .25s, border-color .25s; }
+.player.turn { border-color: rgba(139, 123, 255, .7); box-shadow: 0 0 0 1px rgba(139, 123, 255, .35), 0 8px 30px rgba(139, 123, 255, .25); }
+.avatar {
+  width: 38px; height: 38px; border-radius: 12px; flex: none; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar.w { background: linear-gradient(145deg, #ffffff, #c9cfe2); color: #22243a; }
+.avatar.b { background: linear-gradient(145deg, #3a3d55, #14151f); color: #e9eaf5; border: 1px solid var(--line); }
+.pinfo { flex: 1; min-width: 0; }
+.pname { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pname .you { color: var(--accent-2); font-weight: 600; font-size: 12px; margin-left: 6px; }
+.captured { font-size: 17px; line-height: 20px; min-height: 20px; color: rgba(242, 243, 250, .8); letter-spacing: -1px; }
+.captured .adv { letter-spacing: 0; font-size: 12px; font-weight: 700; margin-left: 6px; color: var(--text); }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); opacity: 0; transition: opacity .2s; flex: none; }
+.player.turn .dot { opacity: 1; animation: pulse 1.4s infinite; }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(139,123,255,.6); } 50% { box-shadow: 0 0 0 7px rgba(139,123,255,0); } }
+
+.board-wrap { padding: 8px; border-radius: 20px; }
+.board-box { position: relative; width: 100%; height: 0; padding-bottom: 100%; }
+.board {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  border-radius: 12px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+}
+.sq { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; overflow: visible; cursor: pointer; }
+.sq.l { background: var(--light); }
+.sq.d { background: var(--dark); }
+.sq.last::before { content: ""; position: absolute; inset: 0; background: var(--last); }
+.sq.sel::before { content: ""; position: absolute; inset: 0; background: var(--sel); }
+.sq.check::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(circle, rgba(255, 60, 80, .9) 0%, rgba(255, 60, 80, .45) 40%, transparent 72%);
+}
+.coord { position: absolute; font-size: 10px; font-weight: 800; z-index: 1; opacity: .8; }
+.coord.f { right: 3px; bottom: 1px; }
+.coord.r { left: 3px; top: 1px; }
+.sq.l .coord { color: var(--dark); }
+.sq.d .coord { color: var(--light); }
+.hint { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(20, 20, 40, .28); z-index: 3; pointer-events: none; }
+.hint.cap { width: 92%; height: 92%; background: transparent; border: 5px solid rgba(20, 20, 40, .28); }
+.pc {
+  position: relative; z-index: 2;
+  font-size: calc(var(--sq, 48px) * .8); line-height: 1;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", "Apple Symbols", serif;
+  transition: transform .2s cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+.pc.w { color: #fbfbff; -webkit-text-stroke: 1.2px #2a2c3d; text-shadow: 0 3px 4px rgba(0, 0, 0, .35); }
+.pc.b { color: #1d1f2e; -webkit-text-stroke: .6px #000; text-shadow: 0 2px 3px rgba(255, 255, 255, .25), 0 3px 5px rgba(0, 0, 0, .35); }
+.pc.moving { z-index: 5; transition: none; }
+
+.status { text-align: center; font-weight: 700; font-size: 15px; min-height: 22px; }
+.status small { display: block; font-weight: 600; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.nav { display: flex; align-items: center; gap: 6px; padding: 6px; }
+.btn {
+  border: 1px solid var(--line); background: var(--glass-strong); color: var(--text);
+  font: inherit; font-weight: 700; font-size: 14px;
+  border-radius: 12px; padding: 10px 14px; cursor: pointer;
+  transition: transform .1s, background .2s, opacity .2s;
+}
+.btn:active { transform: scale(.96); }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.btn.icon { padding: 9px 0; width: 44px; font-size: 16px; }
+.btn.primary { background: linear-gradient(135deg, var(--accent), #6a5cff); border-color: transparent; }
+.btn.good { background: linear-gradient(135deg, #2bc4a0, #1a9e86); border-color: transparent; }
+.btn.danger { color: var(--danger); }
+.nav .counter { flex: 1; text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.moves { padding: 10px 12px; max-height: 150px; overflow-y: auto; }
+.moves-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 800; margin-bottom: 8px; }
+.mlist { display: flex; flex-wrap: wrap; gap: 4px 2px; align-items: center; }
+.pair { display: inline-flex; align-items: center; white-space: nowrap; }
+.mno { color: var(--muted); font-size: 12px; font-weight: 700; margin-left: 6px; min-width: 22px; text-align: right; }
+.mv { padding: 4px 7px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.mv:hover { background: var(--glass-strong); }
+.mv.cur { background: var(--accent); color: #fff; }
+.empty { color: var(--muted); font-size: 13px; }
+
+.actions { display: flex; gap: 8px; }
+.actions .btn { flex: 1; }
+.offer { padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+.offer span { flex: 1; font-weight: 700; font-size: 14px; }
+
+.viewing { padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.viewing span { flex: 1; }
+.hidden { display: none !important; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 20;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(5, 6, 14, .55);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: fade .2s;
+}
+@keyframes fade { from { opacity: 0; } }
+.card { width: 100%; max-width: 340px; padding: 22px; text-align: center; animation: rise .25s cubic-bezier(.2, .8, .2, 1); background: rgba(30, 31, 52, .85); }
+@keyframes rise { from { transform: translateY(16px) scale(.97); opacity: 0; } }
+.card .big { font-size: 46px; }
+.card h2 { margin: 6px 0 4px; font-size: 22px; }
+.card p { margin: 0 0 18px; color: var(--muted); font-weight: 600; }
+.card .row { display: flex; gap: 8px; }
+.card .row .btn { flex: 1; }
+.promo { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.promo button {
+  aspect-ratio: 1; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--light); cursor: pointer; display: grid; place-items: center;
+}
+.promo .pc { font-size: 44px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px);
+  background: rgba(30, 31, 52, .95); border: 1px solid var(--line);
+  padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 14px;
+  opacity: 0; transition: opacity .2s, transform .2s; z-index: 30; pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.splash { min-height: 70vh; display: grid; place-items: center; text-align: center; color: var(--muted); font-weight: 700; padding: 20px; }
+.splash .big { font-size: 54px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+
+<div class="app" id="app">
+  <div class="splash" id="splash"><div><div class="big">♟&#xFE0E;</div><div id="splashText">Загружаю партию…</div></div></div>
+
+  <div id="game" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+    <div class="player glass" id="topPlayer"></div>
+    <div class="board-wrap glass"><div class="board-box"><div class="board" id="board"></div></div></div>
+    <div class="player glass" id="bottomPlayer"></div>
+
+    <div class="status" id="status"></div>
+
+    <div class="viewing glass hidden" id="viewing">
+      <span id="viewingText"></span>
+      <button class="btn" id="toLive">К текущему</button>
+    </div>
+
+    <div class="offer glass hidden" id="offer">
+      <span>Соперник предлагает ничью</span>
+      <button class="btn good" id="drawAccept">Принять</button>
+      <button class="btn" id="drawDecline">Нет</button>
+    </div>
+
+    <div class="nav glass">
+      <button class="btn icon" id="first" title="В начало">⏮&#xFE0E;</button>
+      <button class="btn icon" id="prev" title="Назад">◀&#xFE0E;</button>
+      <div class="counter" id="counter"></div>
+      <button class="btn icon" id="next" title="Вперёд">▶&#xFE0E;</button>
+      <button class="btn icon" id="last" title="В конец">⏭&#xFE0E;</button>
+      <button class="btn icon" id="flip" title="Перевернуть доску">⇅</button>
+    </div>
+
+    <div class="moves glass" id="movesBox">
+      <div class="moves-title">Ходы</div>
+      <div class="mlist" id="moves"></div>
+    </div>
+
+    <div class="actions" id="actions">
+      <button class="btn" id="drawOffer">Предложить ничью</button>
+      <button class="btn danger" id="resign">Сдаться</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="promoOverlay">
+  <div class="card glass">
+    <h2>Превращение пешки</h2>
+    <p>Во что превратить?</p>
+    <div class="promo" id="promo"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="promoCancel">Отмена</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="resultOverlay">
+  <div class="card glass">
+    <div class="big" id="resultIcon"></div>
+    <h2 id="resultTitle"></h2>
+    <p id="resultText"></p>
+    <div class="row">
+      <button class="btn primary" id="resultReview">Смотреть ходы</button>
+      <button class="btn" id="resultClose">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+const $ = id => document.getElementById(id);
+const VS = "︎";
+const GLYPH = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
+const VALUE = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+const START = { p: 8, n: 2, b: 2, r: 2, q: 1 };
+const FILES = "abcdefgh";
+
+const params = new URLSearchParams(location.search);
+const startParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+let gameId = params.get("game") || "";
+let API = "";
+if (!gameId && startParam) {
+  const cut = startParam.indexOf("_");
+  if (cut > 0) {
+    gameId = startParam.slice(0, cut);
+    const host = startParam.slice(cut + 1).replace(/_/g, ".");
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host)) API = "https://" + host + "/";
+  } else {
+    gameId = startParam;
+  }
+}
+
+let S = null;
+let view = null;
+let flipped = null;
+let selected = null;
+let pendingPromo = null;
+let busy = false;
+let resultShown = false;
+let pollTimer = null;
+const avatars = {};
+
+const inTg = !!(tg && tg.initData);
+let linkToken = params.get("t") || "";
+try {
+  if (linkToken) sessionStorage.setItem("chess-t-" + gameId, linkToken);
+  else linkToken = sessionStorage.getItem("chess-t-" + gameId) || "";
+} catch (e) {}
+if (params.get("t")) history.replaceState(null, "", location.pathname + "?game=" + encodeURIComponent(gameId));
+
+if (inTg) {
+  try {
+    tg.ready();
+    tg.expand();
+    tg.setHeaderColor("#0d0e1a");
+    tg.setBackgroundColor("#0d0e1a");
+    if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+  } catch (e) {}
+}
+
+function authHeader() {
+  return inTg ? "tma " + tg.initData : "tok " + linkToken;
+}
+
+function haptic(kind) {
+  if (!inTg || !tg.HapticFeedback) return;
+  if (kind === "error" || kind === "success") tg.HapticFeedback.notificationOccurred(kind);
+  else tg.HapticFeedback.impactOccurred(kind || "light");
+}
+
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+async function api(path, body) {
+  const res = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: { "Authorization": authHeader(), "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: "no-store",
+  });
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok) throw new Error((data && data.error) || "Сервер не отвечает");
+  return data;
+}
+
+function parseFen(fen) {
+  const map = {};
+  const rows = fen.split(" ")[0].split("/");
+  rows.forEach((row, i) => {
+    let file = 0;
+    for (const ch of row) {
+      if (/\d/.test(ch)) { file += +ch; continue; }
+      map[FILES[file] + (8 - i)] = ch;
+      file++;
+    }
+  });
+  return map;
+}
+
+function positions() { return [S.start_fen].concat(S.history.map(h => h.fen)); }
+function ply() { return view === null ? S.history.length : view; }
+function live() { return view === null || view === S.history.length; }
+function myTurn() { return S.status === "active" && S.you && S.turn === S.you && live(); }
+
+function legalFrom() {
+  const m = {};
+  if (!myTurn()) return m;
+  for (const u of S.legal) (m[u.slice(0, 2)] = m[u.slice(0, 2)] || []).push(u);
+  return m;
+}
+
+function pieceEl(ch) {
+  const el = document.createElement("span");
+  const white = ch === ch.toUpperCase();
+  el.className = "pc " + (white ? "w" : "b");
+  el.textContent = GLYPH[ch.toLowerCase()] + VS;
+  return el;
+}
+
+function squares() {
+  const list = [];
+  for (let r = 0; r < 8; r++) for (let f = 0; f < 8; f++) {
+    const rank = flipped ? r + 1 : 8 - r;
+    const file = flipped ? 7 - f : f;
+    list.push({ name: FILES[file] + rank, row: r, col: f, dark: (file + rank) % 2 === 0 });
+  }
+  return list;
+}
+
+function sizeBoard() {
+  const w = $("board").clientWidth;
+  if (w) document.documentElement.style.setProperty("--sq", (w / 8) + "px");
+}
+
+function renderBoard(animate) {
+  sizeBoard();
+  const p = ply();
+  const fens = positions();
+  const map = parseFen(fens[p]);
+  const lastMove = p > 0 ? S.history[p - 1].uci : null;
+  const legal = legalFrom();
+  const targets = selected && legal[selected] ? legal[selected].map(u => u.slice(2, 4)) : [];
+  const checkSq = live() ? S.check : null;
+  const board = $("board");
+  board.innerHTML = "";
+  const cells = {};
+  for (const sq of squares()) {
+    const el = document.createElement("div");
+    el.className = "sq " + (sq.dark ? "d" : "l");
+    if (lastMove && (sq.name === lastMove.slice(0, 2) || sq.name === lastMove.slice(2, 4))) el.classList.add("last");
+    if (sq.name === selected) el.classList.add("sel");
+    if (sq.name === checkSq) el.classList.add("check");
+    if (sq.row === 7) { const c = document.createElement("span"); c.className = "coord f"; c.textContent = sq.name[0]; el.appendChild(c); }
+    if (sq.col === 0) { const c = document.createElement("span"); c.className = "coord r"; c.textContent = sq.name[1]; el.appendChild(c); }
+    if (map[sq.name]) el.appendChild(pieceEl(map[sq.name]));
+    if (targets.includes(sq.name)) {
+      const h = document.createElement("span");
+      h.className = "hint" + (map[sq.name] ? " cap" : "");
+      el.appendChild(h);
+    }
+    el.onclick = () => clickSquare(sq.name);
+    board.appendChild(el);
+    cells[sq.name] = sq;
+  }
+  if (animate && lastMove) slide(lastMove, cells);
+}
+
+function slide(uci, cells) {
+  const from = cells[uci.slice(0, 2)], to = cells[uci.slice(2, 4)];
+  const idx = to.row * 8 + to.col;
+  const piece = $("board").children[idx].querySelector(".pc");
+  if (!piece) return;
+  piece.classList.add("moving");
+  const size = $("board").clientWidth / 8;
+  piece.style.transform = `translate(${(from.col - to.col) * size}px, ${(from.row - to.row) * size}px)`;
+  piece.getBoundingClientRect();
+  requestAnimationFrame(() => {
+    piece.classList.remove("moving");
+    piece.style.transform = "";
+  });
+}
+
+function material(map) {
+  const left = { w: { p: 0, n: 0, b: 0, r: 0, q: 0 }, b: { p: 0, n: 0, b: 0, r: 0, q: 0 } };
+  for (const ch of Object.values(map)) {
+    const t = ch.toLowerCase();
+    if (t === "k") continue;
+    left[ch === ch.toUpperCase() ? "w" : "b"][t]++;
+  }
+  const score = c => Object.entries(left[c]).reduce((s, [t, n]) => s + n * VALUE[t], 0);
+  const took = c => {
+    const enemy = c === "w" ? "b" : "w";
+    let out = "";
+    for (const t of ["q", "r", "b", "n", "p"]) {
+      const n = Math.max(0, START[t] - left[enemy][t]);
+      out += (GLYPH[t] + VS).repeat(n);
+    }
+    return out;
+  };
+  return { w: took("w"), b: took("b"), diff: score("w") - score("b") };
+}
+
+function renderPlayer(el, color, mat) {
+  const info = S[color === "w" ? "white" : "black"];
+  const turn = S.status === "active" && S.turn === color && live();
+  el.classList.toggle("turn", turn);
+  const adv = color === "w" ? mat.diff : -mat.diff;
+  el.innerHTML = "";
+  const av = document.createElement("div");
+  av.className = "avatar " + color;
+  av.textContent = (info.name || "?").trim().charAt(0).toUpperCase() || "?";
+  if (info.id && avatars[info.id] !== false) {
+    const img = new Image();
+    img.alt = "";
+    img.onload = () => { avatars[info.id] = true; av.textContent = ""; av.appendChild(img); };
+    img.onerror = () => { avatars[info.id] = false; };
+    img.src = API + "avatar/" + info.id;
+  }
+  const box = document.createElement("div");
+  box.className = "pinfo";
+  const name = document.createElement("div");
+  name.className = "pname";
+  name.textContent = info.name;
+  if (S.you === color) {
+    const you = document.createElement("span");
+    you.className = "you";
+    you.textContent = "это ты";
+    name.appendChild(you);
+  }
+  const cap = document.createElement("div");
+  cap.className = "captured";
+  cap.textContent = mat[color];
+  if (adv > 0) {
+    const a = document.createElement("span");
+    a.className = "adv";
+    a.textContent = "+" + adv;
+    cap.appendChild(a);
+  }
+  box.append(name, cap);
+  const dot = document.createElement("div");
+  dot.className = "dot";
+  el.append(av, box, dot);
+}
+
+function cap(text) { return text ? text.charAt(0).toUpperCase() + text.slice(1) : ""; }
+
+function resultInfo() {
+  const draw = S.result === "1/2-1/2";
+  const winner = S.result === "1-0" ? "w" : S.result === "0-1" ? "b" : null;
+  if (draw) return { icon: "🤝", title: "Ничья", text: cap(S.reason) };
+  const name = S[winner === "w" ? "white" : "black"].name;
+  if (!S.you) return { icon: "🏆", title: "Победил " + name, text: cap(S.reason) };
+  if (S.you === winner) return { icon: "🏆", title: "Победа!", text: cap(S.reason) };
+  return { icon: "😔", title: "Поражение", text: cap(S.reason) };
+}
+
+function renderStatus() {
+  const el = $("status");
+  if (S.status === "finished") {
+    const r = resultInfo();
+    el.innerHTML = "";
+    el.textContent = r.title;
+    const s = document.createElement("small");
+    s.textContent = r.text;
+    el.appendChild(s);
+    return;
+  }
+  const side = S.turn === "w" ? "белые" : "чёрные";
+  let text;
+  if (!S.you) text = "Ходят " + side;
+  else if (S.turn === S.you) text = S.check ? "Тебе шах — твой ход" : "Твой ход";
+  else text = "Ход соперника";
+  el.textContent = text;
+  if (!S.you) {
+    const s = document.createElement("small");
+    s.textContent = "Ты смотришь партию";
+    el.appendChild(s);
+  }
+}
+
+function renderMoves() {
+  const box = $("moves");
+  box.innerHTML = "";
+  if (!S.history.length) {
+    box.innerHTML = '<span class="empty">Ходов пока нет. Белые начинают.</span>';
+    return;
+  }
+  const p = ply();
+  let current = null;
+  let pair = null;
+  S.history.forEach((h, i) => {
+    if (i % 2 === 0) {
+      pair = document.createElement("span");
+      pair.className = "pair";
+      const n = document.createElement("span");
+      n.className = "mno";
+      n.textContent = (i / 2 + 1) + ".";
+      pair.appendChild(n);
+      box.appendChild(pair);
+    }
+    const m = document.createElement("span");
+    m.className = "mv" + (i + 1 === p ? " cur" : "");
+    m.textContent = h.san;
+    m.onclick = () => goTo(i + 1);
+    if (i + 1 === p) current = m;
+    pair.appendChild(m);
+  });
+  if (current) {
+    const outer = $("movesBox");
+    const top = current.offsetTop - outer.offsetTop;
+    if (top < outer.scrollTop || top > outer.scrollTop + outer.clientHeight - 30) outer.scrollTop = top - 40;
+  }
+}
+
+function renderControls() {
+  const p = ply(), total = S.history.length;
+  $("first").disabled = $("prev").disabled = p === 0;
+  $("next").disabled = $("last").disabled = p === total;
+  $("counter").textContent = total ? `ход ${p} из ${total}` : "начальная позиция";
+  const viewing = !live();
+  $("viewing").classList.toggle("hidden", !viewing);
+  if (viewing) $("viewingText").textContent = p === 0 ? "Смотришь начальную позицию" : `Смотришь позицию после хода ${S.history[p - 1].san}`;
+
+  const playing = S.status === "active" && !!S.you;
+  $("actions").classList.toggle("hidden", !playing);
+  $("offer").classList.toggle("hidden", !(playing && S.draw_offer === "opponent"));
+  const offerBtn = $("drawOffer");
+  offerBtn.disabled = busy || S.draw_offer === "you";
+  offerBtn.textContent = S.draw_offer === "you" ? "Ничья предложена" : "Предложить ничью";
+  $("resign").disabled = busy;
+}
+
+function render(animate) {
+  if (flipped === null) flipped = S.you === "b";
+  $("splash").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  const map = parseFen(positions()[ply()]);
+  const mat = material(map);
+  renderPlayer($("topPlayer"), flipped ? "w" : "b", mat);
+  renderPlayer($("bottomPlayer"), flipped ? "b" : "w", mat);
+  renderBoard(animate);
+  renderStatus();
+  renderMoves();
+  renderControls();
+  if (S.status === "finished" && !resultShown) {
+    resultShown = true;
+    const r = resultInfo();
+    $("resultIcon").textContent = r.icon;
+    $("resultTitle").textContent = r.title;
+    $("resultText").textContent = r.text;
+    setTimeout(() => $("resultOverlay").classList.remove("hidden"), animate ? 450 : 0);
+    if (S.you) haptic(S.result === "1/2-1/2" ? "light" : (resultInfo().title === "Победа!" ? "success" : "error"));
+  }
+}
+
+function apply(next, fromServer) {
+  const before = S ? S.history.length : -1;
+  const changed = !S || next.version !== S.version;
+  const wasLive = !S || live();
+  S = next;
+  if (!changed) return;
+  if (!wasLive && view !== null && view > S.history.length) view = null;
+  if (wasLive) view = null;
+  if (!myTurn()) selected = null;
+  const grew = before >= 0 && S.history.length === before + 1 && live();
+  if (grew && fromServer && S.you && S.turn === S.you) haptic("medium");
+  render(grew);
+}
+
+function goTo(p) {
+  selected = null;
+  view = Math.max(0, Math.min(p, S.history.length));
+  if (view === S.history.length) view = null;
+  render(false);
+}
+
+async function clickSquare(name) {
+  if (!S || busy || !myTurn()) return;
+  const legal = legalFrom();
+  if (selected && legal[selected]) {
+    const options = legal[selected].filter(u => u.slice(2, 4) === name);
+    if (options.length) {
+      if (options.length > 1 || options[0].length === 5) {
+        askPromotion(selected + name);
+      } else {
+        sendMove(options[0]);
+      }
+      return;
+    }
+  }
+  if (legal[name]) {
+    selected = selected === name ? null : name;
+    haptic("light");
+  } else {
+    selected = null;
+  }
+  renderBoard(false);
+}
+
+function askPromotion(base) {
+  pendingPromo = base;
+  const box = $("promo");
+  box.innerHTML = "";
+  for (const t of ["q", "r", "b", "n"]) {
+    const b = document.createElement("button");
+    b.appendChild(pieceEl(S.you === "w" ? t.toUpperCase() : t));
+    b.onclick = () => { $("promoOverlay").classList.add("hidden"); sendMove(pendingPromo + t); };
+    box.appendChild(b);
+  }
+  $("promoOverlay").classList.remove("hidden");
+}
+
+async function sendMove(uci) {
+  busy = true;
+  selected = null;
+  try {
+    const next = await api("api/move", { game: gameId, uci });
+    haptic("light");
+    apply(next, false);
+  } catch (e) {
+    haptic("error");
+    toast(e.message);
+    await refresh();
+  } finally {
+    busy = false;
+    if (S) renderControls();
+  }
+}
+
+async function sendAction(path, body) {
+  busy = true;
+  renderControls();
+  try {
+    apply(await api(path, Object.assign({ game: gameId }, body || {})), false);
+  } catch (e) {
+    haptic("error");
+    toast(e.message);
+  } finally {
+    busy = false;
+    renderControls();
+  }
+}
+
+function confirmBox(text, cb) {
+  if (inTg && tg.showConfirm) tg.showConfirm(text, ok => ok && cb());
+  else if (confirm(text)) cb();
+}
+
+async function refresh() {
+  try {
+    apply(await api("api/state?game=" + encodeURIComponent(gameId)), true);
+  } catch (e) {
+    if (!S) {
+      $("splashText").textContent = e.message;
+      return false;
+    }
+  }
+  return true;
+}
+
+function schedule() {
+  clearTimeout(pollTimer);
+  const delay = S && S.status === "finished" ? 15000 : 1500;
+  pollTimer = setTimeout(async () => {
+    if (!document.hidden && !busy) await refresh();
+    schedule();
+  }, delay);
+}
+
+$("first").onclick = () => goTo(0);
+$("prev").onclick = () => goTo(ply() - 1);
+$("next").onclick = () => goTo(ply() + 1);
+$("last").onclick = () => goTo(S.history.length);
+$("toLive").onclick = () => goTo(S.history.length);
+$("flip").onclick = () => { flipped = !flipped; render(false); };
+$("resign").onclick = () => confirmBox("Точно сдаться?", () => sendAction("api/resign"));
+$("drawOffer").onclick = () => confirmBox("Предложить сопернику ничью?", () => sendAction("api/draw", { action: "offer" }));
+$("drawAccept").onclick = () => sendAction("api/draw", { action: "accept" });
+$("drawDecline").onclick = () => sendAction("api/draw", { action: "decline" });
+$("promoCancel").onclick = () => { $("promoOverlay").classList.add("hidden"); pendingPromo = null; renderBoard(false); };
+$("resultReview").onclick = () => { $("resultOverlay").classList.add("hidden"); goTo(0); };
+$("resultClose").onclick = () => $("resultOverlay").classList.add("hidden");
+document.addEventListener("keydown", e => {
+  if (!S) return;
+  if (e.key === "ArrowLeft") goTo(ply() - 1);
+  if (e.key === "ArrowRight") goTo(ply() + 1);
+});
+window.addEventListener("resize", () => { if (S) renderBoard(false); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && S) refresh(); });
+
+(async function start() {
+  if (!inTg && !linkToken) {
+    $("splashText").textContent = "Открой доску через Telegram — кнопкой «Открыть доску» под партией.";
+    return;
+  }
+  if (!gameId) {
+    $("splashText").textContent = "Не понял, какую партию открыть.";
+    return;
+  }
+  if (await refresh()) schedule();
+})();
+</script>
+</body>
+</html>
