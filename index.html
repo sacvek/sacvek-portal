@@ -1,1379 +1,1322 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#10091c">
-  <meta name="description" content="SACVEK PORTAL — проекты, сообщества и инструменты в одной вселенной.">
-  <title>SACVEK PORTAL — Enter the Unknown</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Russo+One&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg: #10091c;
-      --panel: rgba(28, 17, 43, .82);
-      --panel-light: rgba(47, 26, 68, .75);
-      --purple: #bd43f4;
-      --pink: #e27bff;
-      --text: #fbf5ff;
-      --muted: #b7a8c4;
-      --border: rgba(214, 153, 255, .19);
-      --glow: rgba(189, 67, 244, .2);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      overflow-x: hidden;
-      color: var(--text);
-      font-family: Inter, Arial, sans-serif;
-      background:
-        radial-gradient(ellipse at 50% -10%, #55216f 0%, transparent 45%),
-        radial-gradient(ellipse at 0% 60%, #29123e 0%, transparent 40%),
-        radial-gradient(ellipse at 100% 85%, #24103c 0%, transparent 35%),
-        var(--bg);
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button, input, textarea {
-      font: inherit;
-    }
-
-    button {
-      cursor: pointer;
-    }
-
-    button:focus-visible,
-    a:focus-visible,
-    input:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--pink);
-      outline-offset: 4px;
-    }
-
-    ::selection {
-      background: #bd43f4;
-      color: white;
-    }
-
-    #stars {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .star {
-      position: absolute;
-      width: 2px;
-      height: 2px;
-      border-radius: 50%;
-      background: #fff;
-      opacity: .55;
-      animation: twinkle var(--duration, 4s) ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
-    }
-
-    @keyframes twinkle {
-      from { opacity: .15; transform: scale(.7); }
-      to { opacity: .9; transform: scale(1.5); }
-    }
-
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      padding: 15px max(5%, calc((100% - 1120px) / 2));
-      background: rgba(13, 8, 22, .82);
-      backdrop-filter: blur(18px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font: 24px 'Russo One', sans-serif;
-      letter-spacing: 1px;
-    }
-
-    .brand-symbol {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border: 1px solid #d78aff66;
-      border-radius: 14px;
-      background: linear-gradient(135deg, #50206d, #21132f);
-      box-shadow: 0 0 25px var(--glow);
-      color: var(--pink);
-      font-size: 25px;
-    }
-
-    .brand span:last-child {
-      color: var(--pink);
-    }
-
-    .top-right {
-      display: flex;
-      align-items: center;
-      gap: 17px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .live {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #75ffac;
-      box-shadow: 0 0 12px #75ffac;
-    }
-
-    .hero {
-      position: relative;
-      max-width: 1120px;
-      margin: 35px auto 24px;
-      padding: 68px 24px 54px;
-      text-align: center;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      background:
-        radial-gradient(ellipse at 50% 0%, #75329b42, transparent 60%),
-        linear-gradient(145deg, rgba(38, 22, 55, .85), rgba(16, 10, 26, .88));
-      box-shadow: 0 25px 90px #0004, inset 0 1px #ffffff08;
-    }
-
-    .hero::before,
-    .hero::after {
-      content: "";
-      position: absolute;
-      width: 230px;
-      height: 230px;
-      border: 1px solid #c55aff13;
-      border-radius: 50%;
-      pointer-events: none;
-    }
-
-    .hero::before {
-      top: -150px;
-      left: -90px;
-      box-shadow: 0 0 0 30px #c55aff06, 0 0 0 60px #c55aff04;
-    }
-
-    .hero::after {
-      right: -100px;
-      bottom: -170px;
-      box-shadow: 0 0 0 30px #c55aff06, 0 0 0 60px #c55aff04;
-    }
-
-    .eyebrow {
-      position: relative;
-      color: var(--pink);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 5px;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      position: relative;
-      margin: 22px 0 16px;
-      font: clamp(38px, 7vw, 76px)/1 'Russo One', sans-serif;
-      letter-spacing: 2px;
-      text-shadow: 0 0 45px #bd43f450;
-    }
-
-    h1 span {
-      color: var(--pink);
-    }
-
-    .hero-description {
-      position: relative;
-      max-width: 560px;
-      margin: 0 auto;
-      color: var(--muted);
-      font-size: 14px;
-      line-height: 1.8;
-    }
-
-    .hero-actions {
-      position: relative;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 28px;
-    }
-
-    .button {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 9px;
-      min-height: 44px;
-      padding: 12px 19px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #241531;
-      color: white;
-      font-size: 12px;
-      font-weight: 800;
-      transition: transform .2s, box-shadow .2s, background .2s;
-    }
-
-    .button.primary {
-      border-color: transparent;
-      background: linear-gradient(110deg, #9e32d3, #d052f4);
-      box-shadow: 0 8px 25px #a832d333;
-    }
-
-    .button:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 9px 28px var(--glow);
-    }
-
-    .button.primary:hover {
-      background: linear-gradient(110deg, #b844ed, #e27bff);
-    }
-
-    .section {
-      max-width: 1120px;
-      margin: 0 auto 35px;
-      padding: 0 4px;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 15px;
-      margin-bottom: 17px;
-    }
-
-    .section-kicker {
-      color: var(--pink);
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-    }
-
-    h2 {
-      margin: 7px 0 0;
-      font: 23px 'Russo One', sans-serif;
-    }
-
-    .section-note {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .search-wrap {
-      position: relative;
-      width: min(100%, 300px);
-    }
-
-    .search-wrap span {
-      position: absolute;
-      top: 50%;
-      left: 13px;
-      transform: translateY(-50%);
-      color: var(--pink);
-    }
-
-    .search {
-      width: 100%;
-      padding: 12px 14px 12px 38px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: rgba(25, 15, 37, .9);
-      color: var(--text);
-      font-size: 12px;
-    }
-
-    .search::placeholder {
-      color: #9582a6;
-    }
-
-    .project-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .project-card {
-      --accent: #d77aff;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 200px;
-      padding: 22px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 19px;
-      background:
-        radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%),
-        var(--panel);
-      transition: transform .25s, border-color .25s, box-shadow .25s;
-      animation: fade-up .55s both;
-    }
-
-    .project-card:hover {
-      transform: translateY(-5px);
-      border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-      box-shadow: 0 15px 35px #0003, 0 0 25px color-mix(in srgb, var(--accent) 10%, transparent);
-    }
-
-    .project-card[hidden] {
-      display: none;
-    }
-
-    .project-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: start;
-      gap: 12px;
-    }
-
-    .project-icon {
-      display: grid;
-      place-items: center;
-      width: 48px;
-      height: 48px;
-      flex: none;
-      border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
-      border-radius: 14px;
-      background: color-mix(in srgb, var(--accent) 12%, #1a1025);
-      font-size: 24px;
-      transition: transform .25s;
-    }
-
-    .project-card:hover .project-icon {
-      transform: rotate(-7deg) scale(1.08);
-    }
-
-    .tag {
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--muted);
-      font-size: 9px;
-      font-weight: 800;
-    }
-
-    .project-card h3 {
-      margin: 18px 0 8px;
-      font: 17px 'Russo One', sans-serif;
-    }
-
-    .project-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    .project-link {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: auto;
-      padding-top: 22px;
-      color: var(--pink);
-      font-size: 11px;
-      font-weight: 800;
-    }
-
-    .project-link span:last-child {
-      transition: transform .2s;
-    }
-
-    .project-link:hover span:last-child {
-      transform: translate(3px, -3px);
-    }
-
-    .empty-search {
-      display: none;
-      padding: 25px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 13px;
-    }
-
-    .empty-search.visible {
-      display: block;
-    }
-
-    .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
-    }
-
-    .tool-card {
-      min-width: 0;
-      padding: 21px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: var(--panel);
-      transition: border-color .2s, transform .2s;
-    }
-
-    .tool-card:hover {
-      transform: translateY(-3px);
-      border-color: #bd43f466;
-    }
-
-    .tool-icon {
-      font-size: 22px;
-    }
-
-    .tool-card h3 {
-      margin: 13px 0 8px;
-      font: 15px 'Russo One', sans-serif;
-    }
-
-    .tool-card p {
-      margin: 0 0 15px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.7;
-    }
-
-    .clock {
-      margin: 17px 0 5px;
-      font: clamp(27px, 4vw, 36px) 'Russo One', sans-serif;
-      letter-spacing: 2px;
-    }
-
-    .clock-date {
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    .tool-button {
-      width: 100%;
-      margin-top: 14px;
-    }
-
-    .result-box {
-      min-height: 43px;
-      display: flex;
-      align-items: center;
-      padding: 11px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #130c1e;
-      color: var(--pink);
-      font-size: 11px;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-
-    .note-input {
-      display: block;
-      width: 100%;
-      min-height: 105px;
-      resize: vertical;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      background: #130c1e;
-      color: var(--text);
-      font-size: 12px;
-      line-height: 1.6;
-    }
-
-    .note-input::placeholder {
-      color: #9582a6;
-    }
-
-    .note-status {
-      min-height: 15px;
-      margin-top: 7px;
-      color: #8dffbd;
-      font-size: 10px;
-    }
-
-
-    .changelog {
-      position: relative;
-      display: grid;
-      gap: 13px;
-      padding: 8px 0 8px 22px;
-    }
-
-    .changelog::before {
-      content: "";
-      position: absolute;
-      top: 18px;
-      bottom: 18px;
-      left: 6px;
-      width: 2px;
-      border-radius: 2px;
-      background: linear-gradient(var(--purple), #65c8ff55, transparent);
-    }
-
-    .changelog-item {
-      position: relative;
-      padding: 17px 18px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: linear-gradient(110deg, rgba(42, 23, 59, .82), rgba(20, 13, 30, .88));
-      transition: transform .2s, border-color .2s;
-      animation: changelog-in .45s ease both;
-    }
-
-    .changelog-item:hover {
-      transform: translateX(4px);
-      border-color: #bd43f477;
-    }
-
-    .changelog-item::before {
-      content: "";
-      position: absolute;
-      top: 23px;
-      left: -22px;
-      width: 10px;
-      height: 10px;
-      border: 2px solid var(--bg);
-      border-radius: 50%;
-      background: var(--pink);
-      box-shadow: 0 0 13px #bd43f4aa;
-    }
-
-    .changelog-meta {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 9px;
-      margin-bottom: 9px;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .changelog-tag {
-      padding: 4px 8px;
-      border: 1px solid #bd43f455;
-      border-radius: 20px;
-      background: #bd43f41a;
-      color: var(--pink);
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: .5px;
-    }
-
-    .changelog-item h3 {
-      margin: 0 0 7px;
-      font: 15px 'Russo One', sans-serif;
-    }
-
-    .changelog-item p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.7;
-    }
-
-    @keyframes changelog-in {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .changelog-item { animation: none; }
-    }
-
-    .quote {
-      padding: 21px;
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      background: linear-gradient(110deg, #29143caa, #151020cc);
-      text-align: center;
-    }
-
-    .quote-mark {
-      color: var(--pink);
-      font-size: 26px;
-    }
-
-    .quote-text {
-      margin: 8px 0 17px;
-      font: 16px 'Russo One', sans-serif;
-      line-height: 1.6;
-    }
-
-    .quote .button {
-      min-height: 38px;
-      padding: 9px 13px;
-    }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 23px 4px 30px;
-      border-top: 1px solid var(--border);
-      color: #9582a6;
-      font-size: 10px;
-    }
-
-    .footer-brand {
-      color: var(--pink);
-      font: 14px 'Russo One', sans-serif;
-    }
-
-    .toast {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      z-index: 30;
-      max-width: calc(100% - 40px);
-      padding: 13px 17px;
-      border: 1px solid #d77aff55;
-      border-radius: 12px;
-      background: #21132f;
-      box-shadow: 0 10px 35px #0005;
-      color: white;
-      font-size: 12px;
-      opacity: 0;
-      transform: translateY(12px);
-      pointer-events: none;
-      transition: opacity .2s, transform .2s;
-    }
-
-    .toast.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @keyframes fade-up {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (min-width: 1200px) {
-      .hero {
-        margin-top: 42px;
-      }
-    }
-
-    @media (max-width: 1180px) {
-      .hero, .section, footer {
-        width: calc(100% - 36px);
-      }
-    }
-
-    @media (max-width: 700px) {
-      .topbar {
-        padding: 12px 18px;
-      }
-
-      .brand {
-        font-size: 19px;
-      }
-
-      .brand-symbol {
-        width: 36px;
-        height: 36px;
-        font-size: 21px;
-      }
-
-      .top-right {
-        gap: 9px;
-        font-size: 10px;
-      }
-
-      .top-right .live {
-        display: none;
-      }
-
-      .hero {
-        margin-top: 20px;
-        padding: 50px 18px 38px;
-        border-radius: 21px;
-      }
-
-      .eyebrow {
-        font-size: 9px;
-        letter-spacing: 3px;
-      }
-
-      h1 {
-        letter-spacing: 0;
-      }
-
-      .hero-description {
-        font-size: 12px;
-      }
-
-      .section-heading {
-        align-items: stretch;
-        flex-direction: column;
-      }
-
-      .search-wrap {
-        width: 100%;
-      }
-
-      .project-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .project-card {
-        min-height: 185px;
-      }
-
-      .tools-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .tool-card {
-        padding: 19px;
-      }
-
-      .clock {
-        font-size: 34px;
-      }
-
-      footer {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: .01ms !important;
-      }
-    }
-
-
-    /* SACVEK personalization, favorites, history and project windows */
-    .portal-preloader{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:#10091c;transition:opacity .55s ease,visibility .55s ease}
-    .portal-preloader.done{opacity:0;visibility:hidden;pointer-events:none}
-    .preloader-inner{text-align:center;display:grid;justify-items:center;gap:15px}
-    .preloader-mark{width:66px;height:66px;display:grid;place-items:center;border:1px solid var(--purple);border-radius:22px;color:var(--pink);font-size:32px;box-shadow:0 0 35px var(--glow);animation:preloaderPulse 1.25s ease-in-out infinite alternate}
-    .preloader-title{font-family:'Russo One',sans-serif;letter-spacing:3px;font-size:20px}.preloader-title span{color:var(--pink)}
-    .preloader-line{height:3px;width:160px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}.preloader-line:after{content:'';display:block;height:100%;width:45%;background:var(--pink);border-radius:9px;animation:loadLine 1.1s ease-in-out infinite}
-    @keyframes preloaderPulse{to{transform:translateY(-3px);box-shadow:0 0 48px var(--glow)}}@keyframes loadLine{from{transform:translateX(-110%)}to{transform:translateX(350%)}}
-    .utility-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-    .topbar-tools{display:flex;align-items:center;gap:10px}
-    .icon-button,.favorite-button{border:1px solid var(--border);background:rgba(255,255,255,.045);color:var(--text);cursor:pointer;border-radius:12px;transition:background .2s,border-color .2s,transform .2s}
-    .icon-button{padding:10px 12px;font-size:14px}.icon-button:hover,.favorite-button:hover{background:var(--panel-light);border-color:var(--purple);transform:translateY(-1px)}
-    .project-card{position:relative;cursor:pointer}.project-card .project-link{position:relative;z-index:2}.favorite-button{position:absolute;right:13px;top:54px;width:36px;height:36px;font-size:19px;z-index:3;color:var(--muted)}.favorite-button.is-favorite{color:#ffd76a;border-color:rgba(255,215,106,.5);background:rgba(255,215,106,.1)}
-    .project-card .details-hint{display:block;color:var(--muted);font-size:12px;margin-top:11px;opacity:.8}
-    .mini-section{margin-top:24px}.mini-section .section-heading{margin-bottom:16px}.mini-projects{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.mini-project{border:1px solid var(--border);background:var(--panel);border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px;min-width:0}.mini-project-info{flex:1;min-width:0}.mini-project-info strong{display:block;overflow-wrap:anywhere}.mini-project-info small{color:var(--muted);display:block;margin-top:5px}.mini-project button{flex-shrink:0}
-    .modal-backdrop{position:fixed;inset:0;z-index:9000;background:rgba(5,3,10,.75);backdrop-filter:blur(9px);display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.open{display:flex;animation:modalFade .18s ease}.modal-card{width:min(100%,560px);max-height:min(82vh,700px);overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:22px;padding:24px;box-shadow:0 25px 90px rgba(0,0,0,.45);animation:modalRise .22s ease}.modal-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}.modal-head h2{margin:0;font-size:23px}.modal-close{font-size:22px;width:38px;height:38px;flex-shrink:0}.modal-description{color:var(--muted);line-height:1.7}.modal-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.setting-row{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:14px 0;border-bottom:1px solid var(--border)}.setting-row:last-child{border-bottom:0}.setting-row small{display:block;color:var(--muted);margin-top:4px}.setting-select{max-width:160px;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:9px;border-radius:10px}.setting-check{width:19px;height:19px;accent-color:var(--purple)}
-    .not-found-screen{position:fixed;inset:0;z-index:9500;display:none;place-items:center;text-align:center;padding:24px;background:var(--bg)}.not-found-screen.visible{display:grid}.not-found-content{max-width:560px}.not-found-code{font-family:'Russo One',sans-serif;font-size:clamp(76px,18vw,150px);line-height:1;color:var(--pink);text-shadow:0 0 35px var(--glow)}.not-found-content h1{font-size:clamp(24px,5vw,40px);margin:18px 0 10px}.not-found-content p{color:var(--muted);line-height:1.7}
-    body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-    body.reduce-glow .project-card:hover,body.reduce-glow .tool-card:hover{box-shadow:none!important;transform:none!important}
-    @keyframes modalFade{from{opacity:0}to{opacity:1}}@keyframes modalRise{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-    @media(max-width:600px){.topbar-tools{gap:5px}.icon-button{padding:8px 9px}.modal-card{padding:18px}.favorite-button{top:54px}}
-
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0d0b16">
+    <meta name="description" content="Проекты sacvek: каналы, бот и чаты в Telegram и вокруг Roblox.">
+    <title>sacvek — проекты</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0d0b16;
+            --accent: #b69cff;
+            --b1: #6d28d9;
+            --b2: #c026d3;
+            --b3: #3730a3;
+            --text: #f4f2fa;
+            --muted: rgba(244, 242, 250, .62);
+            --faint: rgba(244, 242, 250, .4);
+            --stroke: rgba(255, 255, 255, .12);
+            --stroke-hi: rgba(255, 255, 255, .24);
+            --radius: 22px;
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: var(--text);
+            background: var(--bg);
+            font-family: Manrope, system-ui, -apple-system, "Segoe UI", sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button, input, textarea, select { font: inherit; color: inherit; }
+        button { cursor: pointer; }
+        [hidden] { display: none !important; }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        ::selection { background: var(--accent); color: #0d0b16; }
+
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: .5;
+            transition: background 1s ease;
+            animation: drift 30s ease-in-out infinite alternate;
+        }
+
+        .b1 { width: 560px; height: 560px; top: -180px; left: -140px; background: var(--b1); }
+        .b2 { width: 480px; height: 480px; top: 28%; right: -180px; background: var(--b2); animation-duration: 36s; animation-delay: -8s; }
+        .b3 { width: 520px; height: 520px; bottom: -220px; left: 22%; background: var(--b3); animation-duration: 42s; animation-delay: -16s; }
+
+        .bg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .07;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, 40px) scale(1.08); }
+            100% { transform: translate(-40px, 70px) scale(.95); }
+        }
+
+        .glass {
+            border: 1px solid var(--stroke);
+            border-radius: var(--radius);
+            background: linear-gradient(140deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .025));
+            -webkit-backdrop-filter: blur(24px) saturate(150%);
+            backdrop-filter: blur(24px) saturate(150%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 24px 60px -28px rgba(0, 0, 0, .6);
+        }
+
+        .container {
+            width: min(1080px, 100% - 32px);
+            margin-inline: auto;
+        }
+
+        .topbar {
+            position: sticky;
+            top: 14px;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 14px;
+            padding: 10px 10px 10px 16px;
+            border-radius: 18px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 17px;
+            letter-spacing: -.01em;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #0d0b16;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .nav {
+            display: flex;
+            gap: 4px;
+        }
+
+        .nav a {
+            padding: 7px 13px;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+            transition: color .2s, background .2s;
+        }
+
+        .nav a:hover { color: var(--text); background: rgba(255, 255, 255, .07); }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-clock {
+            padding: 0 8px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .icon-btn {
+            display: grid;
+            place-items: center;
+            width: 38px;
+            height: 38px;
+            flex: none;
+            padding: 0;
+            border: 1px solid var(--stroke);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .05);
+            transition: background .2s, border-color .2s;
+        }
+
+        .icon-btn:hover { background: rgba(255, 255, 255, .11); border-color: var(--stroke-hi); }
+        .icon-btn svg { width: 18px; height: 18px; }
+
+        svg.i {
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .hero {
+            margin-top: 28px;
+            padding: clamp(32px, 6vw, 64px);
+            border-radius: 28px;
+        }
+
+        .hero h1 {
+            max-width: 640px;
+            margin: 0 0 16px;
+            font-size: clamp(34px, 6vw, 60px);
+            line-height: 1.05;
+            font-weight: 800;
+            letter-spacing: -.035em;
+        }
+
+        .hero h1 span { color: var(--accent); }
+
+        .hero p {
+            max-width: 520px;
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .07);
+            font-size: 14px;
+            font-weight: 700;
+            transition: background .2s, border-color .2s, transform .2s;
+        }
+
+        .btn:hover { background: rgba(255, 255, 255, .13); border-color: var(--stroke-hi); }
+        .btn:active { transform: scale(.98); }
+
+        .btn-primary {
+            border-color: transparent;
+            background: var(--accent);
+            color: #0d0b16;
+        }
+
+        .btn-primary:hover { background: color-mix(in srgb, var(--accent) 82%, white); border-color: transparent; }
+        .btn-small { min-height: 36px; padding: 0 13px; font-size: 13px; border-radius: 11px; }
+        .btn-block { width: 100%; }
+
+        .section { margin-top: 56px; }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.025em;
+        }
+
+        .section-note { color: var(--faint); font-size: 13px; }
+
+        .search {
+            position: relative;
+            width: min(100%, 280px);
+        }
+
+        .search svg {
+            position: absolute;
+            top: 50%;
+            left: 13px;
+            width: 17px;
+            height: 17px;
+            color: var(--faint);
+            transform: translateY(-50%);
+        }
+
+        .search input {
+            width: 100%;
+            height: 42px;
+            padding: 0 14px 0 38px;
+            border: 1px solid var(--stroke);
+            border-radius: 13px;
+            background: rgba(255, 255, 255, .06);
+            font-size: 14px;
+            transition: border-color .2s, background .2s;
+        }
+
+        .search input:focus { outline: none; border-color: var(--accent); background: rgba(255, 255, 255, .09); }
+        .search input::placeholder { color: var(--faint); }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 22px;
+            cursor: pointer;
+            transition: transform .25s, border-color .25s, box-shadow .25s;
+            animation: rise .5s ease both;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            border-color: var(--stroke-hi);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 26px 60px -24px color-mix(in srgb, var(--accent) 45%, transparent);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            background: color-mix(in srgb, var(--accent) 16%, transparent);
+            color: var(--accent);
+        }
+
+        .card-icon svg { width: 21px; height: 21px; }
+
+        .pill {
+            padding: 4px 10px;
+            border: 1px solid var(--stroke);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .card h3 {
+            margin: 18px 0 6px;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -.015em;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .card-link {
+            color: var(--accent);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+        .fav { color: var(--faint); }
+        .fav svg { width: 17px; height: 17px; }
+        .fav.on { color: #ffd166; border-color: rgba(255, 209, 102, .4); background: rgba(255, 209, 102, .1); }
+        .fav.on svg { fill: currentColor; }
+
+        .empty {
+            padding: 28px;
+            border: 1px dashed var(--stroke);
+            border-radius: var(--radius);
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .mini-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 10px;
+        }
+
+        .mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            padding: 12px 12px 12px 16px;
+            border-radius: 16px;
+        }
+
+        .mini-info { flex: 1; min-width: 0; }
+        .mini-info strong { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .mini-info small { display: block; color: var(--faint); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .tool {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            padding: 22px;
+        }
+
+        .tool h3 {
+            margin: 0 0 4px;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .tool > p {
+            margin: 0 0 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .clock {
+            margin-top: auto;
+            font-size: clamp(36px, 4.4vw, 46px);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            line-height: 1.1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .clock-date { color: var(--muted); font-size: 13px; }
+        .clock-date::first-letter { text-transform: uppercase; }
+
+        .result {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 52px;
+            margin-top: auto;
+            padding: 12px 14px;
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            background: rgba(0, 0, 0, .18);
+            color: var(--muted);
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .result strong { color: var(--text); }
+        .result a { margin-left: auto; color: var(--accent); font-weight: 700; white-space: nowrap; }
+
+        .tool .btn-block { margin-top: 10px; }
+
+        .notes {
+            display: block;
+            width: 100%;
+            min-height: 110px;
+            resize: vertical;
+            padding: 12px 14px;
+            border: 1px solid var(--stroke);
+            border-radius: 14px;
+            background: rgba(0, 0, 0, .18);
+            font-size: 14px;
+            line-height: 1.55;
+            transition: border-color .2s;
+        }
+
+        .notes:focus { outline: none; border-color: var(--accent); }
+        .notes::placeholder { color: var(--faint); }
+
+        .note-status {
+            min-height: 20px;
+            margin-top: 6px;
+            color: var(--faint);
+            font-size: 12px;
+        }
+
+        .update {
+            padding: 24px;
+        }
+
+        .update-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--faint);
+            font-size: 13px;
+        }
+
+        .update-meta .pill {
+            border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+            background: color-mix(in srgb, var(--accent) 14%, transparent);
+            color: var(--accent);
+        }
+
+        .update h3 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.015em;
+        }
+
+        .update p { margin: 0; color: var(--muted); max-width: 720px; }
+
+        .update ul {
+            margin: 14px 0 0;
+            padding-left: 18px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .update li + li { margin-top: 4px; }
+
+        .quote {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 20px 22px;
+        }
+
+        .quote-text {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .quote-label {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--faint);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 56px;
+            margin-bottom: 28px;
+            padding-top: 20px;
+            border-top: 1px solid var(--stroke);
+            color: var(--faint);
+            font-size: 13px;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(6, 5, 12, .45);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+
+        .modal.open { display: flex; animation: fade .18s ease; }
+
+        .modal-card {
+            width: min(100%, 520px);
+            max-height: min(86vh, 680px);
+            overflow: auto;
+            padding: 24px;
+            background: linear-gradient(140deg, rgba(42, 36, 62, .72), rgba(22, 19, 34, .72));
+            animation: rise .22s ease;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .modal-head h2 { font-size: 22px; }
+        .modal-text { margin: 0; color: var(--muted); }
+
+        .modal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 22px;
+        }
+
+        .setting {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--stroke);
+        }
+
+        .setting strong { display: block; font-size: 15px; }
+        .setting small { display: block; color: var(--faint); font-size: 13px; }
+
+        .swatches { display: flex; gap: 8px; }
+
+        .swatch {
+            width: 26px;
+            height: 26px;
+            padding: 0;
+            border: 2px solid transparent;
+            border-radius: 50%;
+            background: var(--c);
+            box-shadow: 0 0 0 1px var(--stroke);
+            transition: transform .15s;
+        }
+
+        .swatch:hover { transform: scale(1.1); }
+        .swatch[aria-checked="true"] { border-color: #fff; }
+
+        .switch {
+            appearance: none;
+            -webkit-appearance: none;
+            position: relative;
+            flex: none;
+            width: 42px;
+            height: 24px;
+            margin: 0;
+            border: 1px solid var(--stroke);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .1);
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform .2s;
+        }
+
+        .switch:checked { background: var(--accent); border-color: transparent; }
+        .switch:checked::after { transform: translateX(18px); }
+
+        .settings-note { margin: 14px 0 0; color: var(--faint); font-size: 13px; }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            z-index: 60;
+            max-width: calc(100% - 32px);
+            padding: 11px 18px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translate(-50%, 10px);
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+        }
+
+        .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+        .preloader {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: grid;
+            place-items: center;
+            background: var(--bg);
+            transition: opacity .4s ease, visibility .4s ease;
+        }
+
+        .preloader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+
+        .preloader .brand-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            font-size: 22px;
+            animation: breathe 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes breathe { to { transform: scale(.88); opacity: .7; } }
+        @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+        body.reduce-motion *,
+        body.reduce-motion *::before,
+        body.reduce-motion *::after {
+            animation: none !important;
+            transition: none !important;
+            scroll-behavior: auto !important;
+        }
+
+        body.reduce-glow .card:hover {
+            transform: none;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 24px 60px -28px rgba(0, 0, 0, .6);
+        }
+
+        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+            .glass { background: rgba(30, 26, 46, .92); }
+        }
+
+        @media (max-width: 900px) {
+            .tools-grid { grid-template-columns: 1fr 1fr; }
+            .tools-grid .tool:last-child { grid-column: 1 / -1; }
+        }
+
+        @media (max-width: 720px) {
+            .nav { display: none; }
+            .project-grid, .tools-grid { grid-template-columns: 1fr; }
+            .section-head { flex-direction: column; align-items: stretch; }
+            .search { width: 100%; }
+            .quote { flex-direction: column; align-items: flex-start; }
+            footer { flex-direction: column; }
+            .blob { filter: blur(70px); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
 </head>
 
 <body>
-  <div class="portal-preloader" id="portal-preloader" aria-label="Загрузка SACVEK PORTAL">
-    <div class="preloader-inner"><div class="preloader-mark">✦</div><div class="preloader-title">SACVEK <span>PORTAL</span></div><div class="preloader-line"></div><small style="color:var(--muted)">Подготавливаем портал…</small></div>
-  </div>
-  <div class="not-found-screen" id="not-found-screen"><div class="not-found-content"><div class="not-found-code">404</div><h1>Кажется, этой страницы нет</h1><p>Возможно, ссылка устарела или адрес был введён с ошибкой. Но портал всё ещё здесь.</p><a class="button primary" href="/">← Вернуться на главную</a></div></div>
-  <div id="stars" aria-hidden="true"></div>
+<div class="preloader" id="preloader" aria-hidden="true"><span class="brand-mark">S</span></div>
 
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="SACVEK Portal — главная">
-      <span class="brand-symbol">✦</span>
-      SACVEK <span>PORTAL</span>
-    </a>
+<div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+</div>
 
-    <div class="top-right">
-      <span class="live"><span class="live-dot"></span> ПОРТАЛ АКТИВЕН</span>
-      <span id="header-clock">--:--:--</span>
-      <button class="icon-button" id="open-settings" type="button" aria-label="Персональные настройки" title="Настройки">⚙️</button>
+<div class="container">
+    <header class="topbar glass">
+        <a class="brand" href="#top"><span class="brand-mark">S</span>sacvek</a>
+        <nav class="nav" aria-label="Разделы">
+            <a href="#projects">Проекты</a>
+            <a href="#tools">Инструменты</a>
+            <a href="#updates">Новости</a>
+        </nav>
+        <div class="top-right">
+            <span class="header-clock" id="header-clock">--:--</span>
+            <button class="icon-btn" id="open-settings" type="button" aria-label="Настройки" title="Настройки">
+                <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero glass">
+            <h1>Мои проекты <span>в одном месте</span></h1>
+            <p>Каналы, бот и чаты, которые я веду в Telegram и вокруг Roblox. Можно добавить что-то в избранное, оставить себе заметку или открыть случайный проект.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#projects">Смотреть проекты</a>
+                <a class="btn" href="#tools">Инструменты</a>
+            </div>
+        </section>
+
+        <section class="section" id="projects">
+            <div class="section-head">
+                <h2>Проекты</h2>
+                <label class="search">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <input id="project-search" type="search" placeholder="Поиск" autocomplete="off" aria-label="Поиск по проектам">
+                </label>
+            </div>
+            <div class="project-grid" id="project-grid"></div>
+            <div class="empty" id="empty-search" hidden>Ничего не нашлось. Попробуй другое слово.</div>
+        </section>
+
+        <section class="section" id="favorites-section" hidden>
+            <div class="section-head">
+                <h2>Избранное</h2>
+            </div>
+            <div class="mini-list" id="favorites-list"></div>
+        </section>
+
+        <section class="section" id="recent-section" hidden>
+            <div class="section-head">
+                <h2>Недавно открытые</h2>
+                <button class="btn btn-small" id="clear-recent" type="button">Очистить</button>
+            </div>
+            <div class="mini-list" id="recent-list"></div>
+        </section>
+
+        <section class="section" id="tools">
+            <div class="section-head">
+                <h2>Инструменты</h2>
+            </div>
+            <div class="tools-grid">
+                <article class="tool glass">
+                    <h3>Часы</h3>
+                    <p>Время и дата по часовому поясу твоего устройства.</p>
+                    <div class="clock" id="tool-clock">--:--:--</div>
+                    <div class="clock-date" id="clock-date">&nbsp;</div>
+                </article>
+
+                <article class="tool glass">
+                    <h3>Случайный проект</h3>
+                    <p>Не знаешь, что открыть — пусть выберет сайт.</p>
+                    <div class="result" id="random-result" aria-live="polite">Тут появится проект</div>
+                    <button class="btn btn-primary btn-block" id="random-button" type="button">Выбрать</button>
+                </article>
+
+                <article class="tool glass">
+                    <h3>Заметки</h3>
+                    <p>Сохраняются только в этом браузере.</p>
+                    <textarea class="notes" id="notes" maxlength="5000" placeholder="Что-нибудь на потом…" aria-label="Заметки"></textarea>
+                    <div class="note-status" id="note-status" aria-live="polite"></div>
+                    <button class="btn btn-block" id="clear-notes" type="button">Очистить заметки</button>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="updates">
+            <div class="section-head">
+                <h2>Новости</h2>
+            </div>
+            <article class="update glass">
+                <div class="update-meta">
+                    <span class="pill">Обновление</span>
+                    <span>Декабрь 2026</span>
+                </div>
+                <h3>Полная переработка</h3>
+                <p>Сайт переделан с нуля: новый дизайн, другие шрифты и цвета, тексты стали проще и короче.</p>
+                <ul>
+                    <li>Избранное, история, заметки и настройки остались на месте</li>
+                    <li>Цвет акцента теперь меняет и фон страницы</li>
+                </ul>
+            </article>
+        </section>
+
+        <section class="section">
+            <div class="quote glass">
+                <p class="quote-text"><span class="quote-label">Мысль на сегодня</span><span id="quote-text">Лучше сделать криво, чем не сделать вообще.</span></p>
+                <button class="btn btn-small" id="quote-button" type="button">Другая</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>© <span id="year"></span> sacvek</span>
+        <span>Вопросы и предложения — @sacvek в Telegram</span>
+    </footer>
+</div>
+
+<div class="modal" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <div class="modal-card glass">
+        <div class="modal-head">
+            <h2 id="project-modal-title">Проект</h2>
+            <button class="icon-btn" type="button" data-close-modal aria-label="Закрыть">
+                <svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <p class="modal-text" id="project-modal-description"></p>
+        <div class="modal-actions">
+            <a class="btn btn-primary" id="project-modal-link" href="#" target="_blank" rel="noopener noreferrer">Открыть ↗</a>
+            <button class="btn" id="project-modal-favorite" type="button">В избранное</button>
+        </div>
     </div>
-  </header>
+</div>
 
-  <main>
-    <section class="hero">
-      <div class="eyebrow">✦ Your gateway to the unknown ✦</div>
-      <h1>ENTER THE <span>UNKNOWN</span></h1>
-
-      <p class="hero-description">
-        Ты нашёл вход. За этим порталом — проекты SACVEK,
-        сообщества и инструменты. Выбирай свой путь и открывай
-        новые возможности.
-      </p>
-
-      <div class="hero-actions">
-        <a class="button primary" href="#projects">🌀 Исследовать проекты</a>
-        <a class="button" href="#tools">⚡ Открыть инструменты</a>
-        <a class="button" href="#updates">📰 Журнал обновлений</a>
-      </div>
-    </section>
-
-    <section class="section" id="projects">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">Your universe</div>
-          <h2>Проекты и сообщества</h2>
+<div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card glass">
+        <div class="modal-head">
+            <h2 id="settings-title">Настройки</h2>
+            <button class="icon-btn" type="button" data-close-modal aria-label="Закрыть">
+                <svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
         </div>
-
-        <label class="search-wrap">
-          <span>⌕</span>
-          <input
-            class="search"
-            id="project-search"
-            type="search"
-            placeholder="Найти проект..."
-            autocomplete="off"
-            aria-label="Поиск по проектам"
-          >
-        </label>
-      </div>
-
-      <div class="project-grid" id="project-grid">
-        <article class="project-card" data-search="sacvek tier list тир лист fruits blox fruits сайт">
-          <div class="project-top">
-            <div class="project-icon" style="--accent:#d77aff">📊</div>
-            <span class="tag">WEB PROJECT</span>
-          </div>
-          <h3>SACVEK TIER LIST</h3>
-          <p>Твой тир-лист Blox Fruits. Смотри оценки и изучай игровые1 предметы.</p>
-          <a class="project-link" href="https://sacvektierlist.site/" target="_blank" rel="noopener noreferrer">
-            <span>Открыть сайт</span><span>↗</span>
-          </a>
-        <span class="details-hint">Нажми на карточку для подробностей ↗</span>
-        </article>
-
-        <article class="project-card" data-search="telegram телеграм канал тир листа sacvek новости">
-          <div class="project-top">
-            <div class="project-icon" style="--accent:#65c8ff">✈️</div>
-            <span class="tag">TELEGRAM</span>
-          </div>
-          <h3>Канал тир-листа</h3>
-          <p>Новости и публикации, связанные с SACVEK Tier List.</p>
-          <a class="project-link" href="https://t.me/sacvektierlist" target="_blank" rel="noopener noreferrer">
-            <span>Открыть Telegram</span><span>↗</span>
-          </a>
-        <span class="details-hint">Нажми на карточку для подробностей ↗</span>
-        </article>
-
-        <article class="project-card" data-search="bfsell free private servers бесплатные приватные сервера roblox роблокс главный тгк">
-          <div class="project-top">
-            <div class="project-icon" style="--accent:#7dffb0">🎮</div>
-            <span class="tag">ROBLOX</span>
-          </div>
-          <h3>Бесплатные приватные серверы</h3>
-          <p>Telegram-канал с бесплатными приватными серверами Roblox. Главный канал проекта.</p>
-          <a class="project-link" href="https://t.me/bfsell_freeprivateservers" target="_blank" rel="noopener noreferrer">
-            <span>Перейти в канал</span><span>↗</span>
-          </a>
-        <span class="details-hint">Нажми на карточку для подробностей ↗</span>
-        </article>
-
-        <article class="project-card" data-search="blox fruits chatbot бот телеграм bloxfruits_chatbot sacvek">
-          <div class="project-top">
-            <div class="project-icon" style="--accent:#bd43f4">🤖</div>
-            <span class="tag">TELEGRAM BOT</span>
-          </div>
-          <h3>BLOX FRUITS CHATBOT</h3>
-          <p>Telegram-бот для сообщества Blox Fruits. Что-бы использовать его в своём чате, свяжись с @sacvek в телеграмм</p>
-          <a class="project-link" href="https://t.me/bloxfruits_chatbot" target="_blank" rel="noopener noreferrer">
-            <span>Открыть бота</span><span>↗</span>
-          </a>
-        <span class="details-hint">Нажми на карточку для подробностей ↗</span>
-        </article>
-
-        <article class="project-card" data-search="chatadmin_sacvek админ администратор мой канал telegram телеграм">
-          <div class="project-top">
-            <div class="project-icon" style="--accent:#65c8ff">🛡️</div>
-            <span class="tag">TELEGRAM</span>
-          </div>
-          <h3>Список чатов</h3>
-          <p>Список чатов, в которых я являюсь администратором</p>
-          <a class="project-link" href="https://t.me/Chatadmin_sacvek" target="_blank" rel="noopener noreferrer">
-            <span>Открыть список</span><span>↗</span>
-          </a>
-        <span class="details-hint">Нажми на карточку для подробностей ↗</span>
-        </article>
-
-        <article class="project-card" data-search="bf sell community сообщество rbx_bfsell roblox роблокс главный канал">
-          <div class="project-top">
-            <div class="project-icon" style="--accent:#ffbd70">🌐</div>
-            <span class="tag">COMMUNITY</span>
-          </div>
-          <h3>Сообщество BF SELL</h3>
-          <p>Сообщество BF SELL, в котором состоит мой Telegram-канал.</p>
-          <a class="project-link" href="https://t.me/rbx_bfsell" target="_blank" rel="noopener noreferrer">
-            <span>Открыть сообщество</span><span>↗</span>
-          </a>
-        <span class="details-hint">Нажми на карточку для подробностей ↗</span>
-        </article>
-      </div>
-
-      <div class="empty-search" id="empty-search">
-        🛰️ Ничего не найдено. Попробуй другое название.
-      </div>
-    </section>
-
-    <section class="section mini-section" id="favorites-section" hidden>
-      <div class="section-heading"><div><div class="section-kicker">Your collection</div><h2>Избранные проекты <span style="color:var(--pink)">♥</span></h2></div><span class="section-note">Только то, что выбрал ты</span></div>
-      <div class="mini-projects" id="favorites-list"></div>
-    </section>
-    <section class="section mini-section" id="recent-section" hidden>
-      <div class="section-heading"><div><div class="section-kicker">Recently viewed</div><h2>Недавно просмотренное</h2></div><button class="button" id="clear-recent" type="button">Очистить историю</button></div>
-      <div class="mini-projects" id="recent-list"></div>
-    </section>
-
-    <section class="section" id="tools">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">Utility deck</div>
-          <h2>Мини-инструменты</h2>
+        <div class="setting">
+            <div><strong>Цвет</strong><small>Акцент и фон страницы</small></div>
+            <div class="swatches" id="accent-setting" role="radiogroup" aria-label="Цвет"></div>
         </div>
-        <span class="section-note">Полезные функции прямо в портале</span>
-      </div>
-
-      <div class="tools-grid">
-        <article class="tool-card">
-          <div class="tool-icon">🕒</div>
-          <h3>Космические часы</h3>
-          <p>Текущее время и дата по настройкам часового пояса твоего устройства.</p>
-          <div class="clock" id="tool-clock">--:--:--</div>
-          <div class="clock-date" id="clock-date">Загружаем дату...</div>
-        </article>
-
-        <article class="tool-card">
-          <div class="tool-icon">🎲</div>
-          <h3>Прыжок в случайный проект</h3>
-          <p>Не знаешь, куда отправиться? Пусть портал выберет один из проектов.</p>
-          <div class="result-box" id="random-result" aria-live="polite">
-            Следующая точка назначения ждёт тебя.
-          </div>
-          <button class="button primary tool-button" id="random-button" type="button">
-            🚀 Выбрать проект
-          </button>
-        </article>
-
-        <article class="tool-card">
-          <div class="tool-icon">📝</div>
-          <h3>Личные заметки</h3>
-          <p>Записывай идеи для проектов. Заметки сохраняются локально в этом браузере.</p>
-          <textarea
-            class="note-input"
-            id="notes"
-            maxlength="5000"
-            placeholder="Новая идея для SACVEK..."
-            aria-label="Личные заметки"
-          ></textarea>
-          <div class="note-status" id="note-status" aria-live="polite">Заметки хранятся на этом устройстве.</div>
-          <button class="button tool-button" id="clear-notes" type="button">Очистить заметки</button>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="updates">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">Portal log · What's new</div>
-          <h2>Журнал обновлений</h2>
+        <div class="setting">
+            <div><strong>Анимации</strong><small>Плавные переходы и движение фона</small></div>
+            <input class="switch" type="checkbox" id="motion-setting" checked aria-label="Анимации">
         </div>
-        <div class="section-note">История развития SACVEK</div>
-      </div>
-
-      <div class="changelog" aria-label="История обновлений портала">
-        <article class="changelog-item">
-          <div class="changelog-meta">
-            <span class="changelog-tag">ФУНКЦИИ</span>
-            <span>Инструменты портала</span>
-          </div>
-          <h3>Полезные инструменты на одной странице</h3>
-          <p>Добавлены случайный выбор проекта, личные заметки и послания портала — можно не только переходить по ссылкам, но и взаимодействовать с сайтом.</p>
-        </article>
-
-        <article class="changelog-item">
-          <div class="changelog-meta">
-            <span class="changelog-tag">ФУНКЦИИ</span>
-            <span>Инструменты портала</span>
-          </div>
-          <h3>Журнал обновлений</h3>
-          <p>Это то, на что ты сейчас смотришь, а именно журнал обновлений, тут будут появлятся все обновления и изменения из моих проектов💜</p>
-        </article>
-
-        <article class="changelog-item">
-          <div class="changelog-meta">
-            <span class="changelog-tag">ФУНКЦИИ</span>
-            <span>Инструменты портала</span>
-          </div>
-          <h3>Всё что было добавлено в последнем обновлении</h3>
-          <p>Было добавлено: Недавно просмотренные проеткы, Фирменная страница 404, Окошки проектов, Персональные настройки, Избранные проекты и Авторская загрузка при заходе на сайт</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="quote">
-        <div class="quote-mark">✦</div>
-        <div class="section-kicker">Message from the portal</div>
-        <div class="quote-text" id="quote-text">Каждый большой проект начинается с одной идеи.</div>
-        <button class="button" id="quote-button" type="button">✧ Новое послание</button>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div>
-      <div class="footer-brand">SACVEK PORTAL</div>
-      <div style="margin-top:7px">Один портал. Несколько проектов. Твоя вселенная.</div>
+        <div class="setting" style="border-bottom:0">
+            <div><strong>Подсветка карточек</strong><small>Свечение и подъём при наведении</small></div>
+            <input class="switch" type="checkbox" id="glow-setting" checked aria-label="Подсветка карточек">
+        </div>
+        <p class="settings-note">Настройки хранятся в этом браузере.</p>
     </div>
-    <div>© <span id="year"></span> SACVEK · ENTER THE UNKNOWN</div>
-  </footer>
+</div>
 
+<div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 
-  <div class="modal-backdrop" id="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title"><div class="modal-card"><div class="modal-head"><h2 id="project-modal-title">Проект</h2><button class="icon-button modal-close" data-close-modal="project-modal" aria-label="Закрыть">×</button></div><p class="modal-description" id="project-modal-description"></p><div class="modal-actions"><a class="button primary" id="project-modal-link" href="#" target="_blank" rel="noopener noreferrer">Открыть проект ↗</a><button class="button" id="project-modal-favorite" type="button">☆ В избранное</button></div></div></div>
-  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><div class="modal-card"><div class="modal-head"><h2 id="settings-title">Настройки портала</h2><button class="icon-button modal-close" data-close-modal="settings-modal" aria-label="Закрыть">×</button></div>
-    <div class="setting-row"><div><strong>Цвет акцентов</strong><small>Настрой оттенок интерфейса</small></div><select class="setting-select" id="accent-setting"><option value="purple">Фиолетовый</option><option value="blue">Синий</option><option value="green">Зелёный</option><option value="pink">Розовый</option></select></div>
-    <div class="setting-row"><div><strong>Анимации</strong><small>Плавные переходы и движения</small></div><input class="setting-check" type="checkbox" id="motion-setting" checked></div>
-    <div class="setting-row"><div><strong>Свечение карточек</strong><small>Убрать яркие эффекты наведения</small></div><input class="setting-check" type="checkbox" id="glow-setting" checked></div>
-    <p class="modal-description" style="margin-bottom:0">Настройки сохраняются в этом браузере на твоём устройстве.</p>
-  </div></div>
+<script>
+    const $ = id => document.getElementById(id);
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    const icons = {
+        gamepad: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15" cy="11" r=".6"/><circle cx="18" cy="13" r=".6"/>',
+        bot: '<rect x="3" y="10" width="18" height="11" rx="3"/><circle cx="12" cy="5" r="2"/><path d="M12 7v3M8.5 15h.01M15.5 15h.01"/>',
+        shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+        globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z"/>'
+    };
+    const starIcon = '<svg class="i" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>';
+    const arrowIcon = '<svg class="i" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 
-  <script>
-    // Космические звёзды на фоне
-    const stars = document.getElementById("stars");
-
-    for (let i = 0; i < 100; i++) {
-      const star = document.createElement("span");
-      star.className = "star";
-      star.style.left = Math.random() * 100 + "%";
-      star.style.top = Math.random() * 100 + "%";
-      star.style.setProperty("--duration", (2 + Math.random() * 5) + "s");
-      star.style.setProperty("--delay", (Math.random() * -5) + "s");
-
-      const size = Math.random() > 0.85 ? 3 : 2;
-      star.style.width = size + "px";
-      star.style.height = size + "px";
-
-      stars.appendChild(star);
-    }
-
-    // Набор проектов. Ссылки сохранены из исходного портала.
     const projects = [
-      {
-        name: "SACVEK Tier List",
-        description: "Ознакомься с тир-листом Blox Fruits, изучай оценки игровых предметов и сравнивай их, чтобы лучше ориентироваться в игре.",
-        url: "https://sacvektierlist.site/"
-      },
-      {
-        name: "Телеграм-канал тир-листа",
-        description: "Следи за новостями, публикациями и обновлениями SACVEK Tier List, чтобы не пропускать изменения и новые материалы проекта.",
-        url: "https://t.me/sacvektierlist"
-      },
-      {
-        name: "Бесплатные приватные серверы Roblox",
-        description: "Находи бесплатные приватные серверы Roblox и следи за публикациями главного Telegram-канала проекта.",
-        url: "https://t.me/bfsell_freeprivateservers"
-      },
-      {
-        name: "Blox Fruits Chatbot",
-        description: "Telegram-бот для сообществ Blox Fruits, который можно подключить к своему чату. Для подключения свяжись с @sacvek в Telegram.",
-        url: "https://t.me/bloxfruits_chatbot"
-      },
-      {
-        name: "Список чатов, где я админ",
-        description: "Подборка Telegram-чатов, в которых я являюсь администратором. Здесь можно найти разные сообщества, пообщаться с участниками и принять участие в обсуждениях.",
-        url: "https://t.me/Chatadmin_sacvek"
-      },
-      {
-        name: "Сообщество BF SELL",
-        description: "Сообщество BF SELL, в котором представлен мой Telegram-канал. Здесь можно познакомиться с сообществом и перейти в мой канал, чтобы следить за публикациями и обновлениями. 💜",
-        url: "https://t.me/rbx_bfsell"
-      }
+        {
+            id: "free-servers",
+            name: "Бесплатные приватные серверы",
+            tag: "Roblox",
+            icon: "gamepad",
+            short: "Мой основной канал: раздаю бесплатные приватные серверы Roblox.",
+            description: "Главный канал проекта. Здесь выходят бесплатные приватные серверы Roblox — подписывайся, чтобы не пропустить новые.",
+            url: "https://t.me/bfsell_freeprivateservers",
+            linkText: "Перейти в канал",
+            keywords: "bfsell free private servers роблокс главный тгк"
+        },
+        {
+            id: "chatbot",
+            name: "Blox Fruits Chatbot",
+            tag: "Бот",
+            icon: "bot",
+            short: "Telegram-бот для чатов по Blox Fruits. Хочешь к себе в чат — напиши @sacvek.",
+            description: "Бот для сообществ по Blox Fruits, его можно подключить к своему чату. Чтобы подключить, напиши мне в Telegram — @sacvek.",
+            url: "https://t.me/bloxfruits_chatbot",
+            linkText: "Открыть бота",
+            keywords: "blox fruits chatbot бот телеграм bloxfruits_chatbot"
+        },
+        {
+            id: "admin-chats",
+            name: "Чаты, где я админ",
+            tag: "Telegram",
+            icon: "shield",
+            short: "Список чатов, в которых я администратор.",
+            description: "Подборка Telegram-чатов, где я администратор. Заходи, общайся и участвуй в обсуждениях.",
+            url: "https://t.me/Chatadmin_sacvek",
+            linkText: "Открыть список",
+            keywords: "chatadmin_sacvek админ администратор список чатов телеграм"
+        },
+        {
+            id: "bf-sell",
+            name: "Сообщество BF SELL",
+            tag: "Сообщество",
+            icon: "globe",
+            short: "Сообщество, в которое входит мой канал.",
+            description: "BF SELL — сообщество, в котором состоит мой Telegram-канал. Оттуда тоже можно перейти ко мне и следить за новыми постами.",
+            url: "https://t.me/rbx_bfsell",
+            linkText: "Открыть сообщество",
+            keywords: "bf sell community rbx_bfsell роблокс"
+        }
     ];
+    const byId = Object.fromEntries(projects.map(p => [p.id, p]));
 
-    // Часы и дата
-    const pad = value => String(value).padStart(2, "0");
+    const STORAGE = {
+        favorites: "sacvek-favorites-v2",
+        recent: "sacvek-recent-v2",
+        settings: "sacvek-settings-v1",
+        notes: "sacvek-portal-notes"
+    };
+    const safeRead = (key, fallback) => {
+        try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    };
+    const safeWrite = (key, value) => {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+    };
+    const validIds = list => Array.isArray(list) ? list.filter(id => byId[id]) : [];
 
-    function updateClock() {
-      const now = new Date();
-      const time = [
-        pad(now.getHours()),
-        pad(now.getMinutes()),
-        pad(now.getSeconds())
-      ].join(":");
+    let favorites = validIds(safeRead(STORAGE.favorites, []));
+    let recent = validIds(safeRead(STORAGE.recent, []));
+    let currentProject = null;
 
-      document.getElementById("header-clock").textContent = time;
-      document.getElementById("tool-clock").textContent = time;
-
-      document.getElementById("clock-date").textContent =
-        new Intl.DateTimeFormat("ru-RU", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric"
-        }).format(now);
+    let toastTimer;
+    function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("visible"), 2200);
     }
 
+    const grid = $("project-grid");
+    const cards = projects.map((p, i) => {
+        const card = document.createElement("article");
+        card.className = "card glass";
+        card.tabIndex = 0;
+        card.style.animationDelay = i * 60 + "ms";
+        card.innerHTML =
+            '<div class="card-head"><span class="card-icon"><svg class="i" viewBox="0 0 24 24">' + icons[p.icon] + '</svg></span><span class="pill"></span></div>' +
+            '<h3></h3><p></p>' +
+            '<div class="card-foot"><a class="card-link" target="_blank" rel="noopener noreferrer"></a><button class="icon-btn fav" type="button">' + starIcon + '</button></div>';
+        card.querySelector(".pill").textContent = p.tag;
+        card.querySelector("h3").textContent = p.name;
+        card.querySelector("p").textContent = p.short;
+        const link = card.querySelector(".card-link");
+        link.href = p.url;
+        link.textContent = p.linkText + " ↗";
+
+        card.addEventListener("click", e => {
+            if (e.target.closest("a, button")) return;
+            openProject(p.id);
+        });
+        card.addEventListener("keydown", e => {
+            if (e.target !== card || (e.key !== "Enter" && e.key !== " ")) return;
+            e.preventDefault();
+            openProject(p.id);
+        });
+        link.addEventListener("click", () => recordRecent(p.id));
+        card.querySelector(".fav").addEventListener("click", () => toggleFavorite(p.id));
+
+        card.dataset.search = [p.name, p.tag, p.short, p.keywords].join(" ").toLocaleLowerCase("ru");
+        grid.append(card);
+        return card;
+    });
+
+    $("project-search").addEventListener("input", e => {
+        const query = e.target.value.trim().toLocaleLowerCase("ru");
+        let visible = 0;
+        cards.forEach(card => {
+            const match = card.dataset.search.includes(query);
+            card.hidden = !match;
+            if (match) visible++;
+        });
+        $("empty-search").hidden = visible > 0;
+    });
+
+    let lastFocus = null;
+    function openModal(modal) {
+        lastFocus = document.activeElement;
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        modal.querySelector("[data-close-modal]")?.focus();
+    }
+    function closeModal(modal) {
+        modal.classList.remove("open");
+        if (!document.querySelector(".modal.open")) {
+            document.body.style.overflow = "";
+            lastFocus?.focus?.();
+        }
+    }
+    document.querySelectorAll("[data-close-modal]").forEach(btn =>
+        btn.addEventListener("click", () => closeModal(btn.closest(".modal"))));
+    document.querySelectorAll(".modal").forEach(modal =>
+        modal.addEventListener("click", e => { if (e.target === modal) closeModal(modal); }));
+    document.addEventListener("keydown", e => {
+        if (e.key === "Escape") document.querySelectorAll(".modal.open").forEach(closeModal);
+    });
+
+    function recordRecent(id) {
+        recent = [id, ...recent.filter(x => x !== id)].slice(0, 6);
+        safeWrite(STORAGE.recent, recent);
+        renderLists();
+    }
+
+    function openProject(id) {
+        const p = byId[id];
+        if (!p) return;
+        currentProject = id;
+        recordRecent(id);
+        $("project-modal-title").textContent = p.name;
+        $("project-modal-description").textContent = p.description;
+        $("project-modal-link").href = p.url;
+        $("project-modal-link").textContent = p.linkText + " ↗";
+        updateFavoriteUI();
+        openModal($("project-modal"));
+    }
+
+    function toggleFavorite(id) {
+        const adding = !favorites.includes(id);
+        favorites = adding ? [id, ...favorites] : favorites.filter(x => x !== id);
+        safeWrite(STORAGE.favorites, favorites);
+        renderLists();
+        updateFavoriteUI();
+        showToast(adding ? "Добавлено в избранное" : "Убрано из избранного");
+    }
+
+    function updateFavoriteUI() {
+        projects.forEach((p, i) => {
+            const btn = cards[i].querySelector(".fav");
+            const on = favorites.includes(p.id);
+            btn.classList.toggle("on", on);
+            btn.title = on ? "Убрать из избранного" : "В избранное";
+            btn.setAttribute("aria-label", btn.title + ": " + p.name);
+            btn.setAttribute("aria-pressed", String(on));
+        });
+        $("project-modal-favorite").textContent = favorites.includes(currentProject) ? "★ В избранном" : "☆ В избранное";
+    }
+
+    function renderList(ids, listId, sectionId, withRemove) {
+        const list = $(listId);
+        list.replaceChildren();
+        $(sectionId).hidden = ids.length === 0;
+        ids.forEach(id => {
+            const p = byId[id];
+            const item = document.createElement("div");
+            item.className = "mini glass";
+            const info = document.createElement("div");
+            info.className = "mini-info";
+            const name = document.createElement("strong");
+            name.textContent = p.name;
+            const tag = document.createElement("small");
+            tag.textContent = p.tag;
+            info.append(name, tag);
+
+            const open = document.createElement("button");
+            open.className = "icon-btn";
+            open.type = "button";
+            open.innerHTML = arrowIcon;
+            open.title = "Подробнее";
+            open.setAttribute("aria-label", "Подробнее: " + p.name);
+            open.addEventListener("click", () => openProject(id));
+            item.append(info, open);
+
+            if (withRemove) {
+                const remove = document.createElement("button");
+                remove.className = "icon-btn fav on";
+                remove.type = "button";
+                remove.innerHTML = starIcon;
+                remove.title = "Убрать из избранного";
+                remove.setAttribute("aria-label", "Убрать из избранного: " + p.name);
+                remove.addEventListener("click", () => toggleFavorite(id));
+                item.append(remove);
+            }
+            list.append(item);
+        });
+    }
+
+    function renderLists() {
+        renderList(favorites, "favorites-list", "favorites-section", true);
+        renderList(recent, "recent-list", "recent-section", false);
+    }
+
+    $("project-modal-favorite").addEventListener("click", () => { if (currentProject) toggleFavorite(currentProject); });
+    $("clear-recent").addEventListener("click", () => {
+        recent = [];
+        safeWrite(STORAGE.recent, recent);
+        renderLists();
+        showToast("История очищена");
+    });
+
+    const pad = v => String(v).padStart(2, "0");
+    const dateFormat = new Intl.DateTimeFormat("ru-RU", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    function updateClock() {
+        const now = new Date();
+        const hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+        $("header-clock").textContent = hm;
+        $("tool-clock").textContent = hm + ":" + pad(now.getSeconds());
+        $("clock-date").textContent = dateFormat.format(now);
+    }
     updateClock();
     setInterval(updateClock, 1000);
+    $("year").textContent = new Date().getFullYear();
 
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    // Поиск по карточкам
-    const search = document.getElementById("project-search");
-    const cards = [...document.querySelectorAll(".project-card")];
-    const emptySearch = document.getElementById("empty-search");
-
-    search.addEventListener("input", () => {
-      const query = search.value.trim().toLocaleLowerCase("ru");
-
-      let visible = 0;
-
-      cards.forEach(card => {
-        const text = (card.innerText + " " + card.dataset.search)
-          .toLocaleLowerCase("ru");
-
-        const matches = text.includes(query);
-        card.hidden = !matches;
-
-        if (matches) visible++;
-      });
-
-      emptySearch.classList.toggle("visible", visible === 0);
+    let lastRandom = null;
+    $("random-button").addEventListener("click", () => {
+        let p;
+        do { p = projects[Math.floor(Math.random() * projects.length)]; } while (projects.length > 1 && p.id === lastRandom);
+        lastRandom = p.id;
+        const result = $("random-result");
+        const name = document.createElement("strong");
+        name.textContent = p.name;
+        const link = document.createElement("a");
+        link.href = p.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Открыть ↗";
+        link.setAttribute("aria-label", "Открыть " + p.name);
+        link.addEventListener("click", () => recordRecent(p.id));
+        result.replaceChildren(name, link);
     });
 
-    // Случайный проект
-    document.getElementById("random-button").addEventListener("click", () => {
-      const project = projects[Math.floor(Math.random() * projects.length)];
-      const result = document.getElementById("random-result");
-
-      result.replaceChildren();
-
-      const name = document.createElement("strong");
-      name.textContent = project.name;
-
-      const link = document.createElement("a");
-      link.href = project.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = " ↗";
-      link.style.color = "var(--pink)";
-      link.style.marginLeft = "6px";
-      link.setAttribute("aria-label", "Открыть " + project.name);
-
-      result.append(name, link);
-    });
-
-    // Уведомление в интерфейсе
-    let toastTimer;
-
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.add("visible");
-
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove("visible");
-      }, 2400);
-    }
-
-    // Личные заметки: хранятся только в текущем браузере
-    const notes = document.getElementById("notes");
-    const noteStatus = document.getElementById("note-status");
-    const NOTES_KEY = "sacvek-portal-notes";
-
+    const notes = $("notes");
+    const noteStatus = $("note-status");
     try {
-      notes.value = localStorage.getItem(NOTES_KEY) || "";
+        notes.value = localStorage.getItem(STORAGE.notes) || "";
     } catch {
-      noteStatus.textContent = "Локальное сохранение недоступно в этом режиме браузера.";
+        noteStatus.textContent = "В этом режиме браузера заметки не сохранятся.";
     }
-
     let saveTimer;
-
     notes.addEventListener("input", () => {
-      noteStatus.textContent = "Сохранение...";
-
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        try {
-          localStorage.setItem(NOTES_KEY, notes.value);
-          noteStatus.textContent = "✓ Заметки сохранены в этом браузере.";
-        } catch {
-          noteStatus.textContent = "Не удалось сохранить. Скопируй заметки вручную.";
-        }
-      }, 250);
+        noteStatus.textContent = "Сохраняю…";
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+            try {
+                localStorage.setItem(STORAGE.notes, notes.value);
+                noteStatus.textContent = "Сохранено";
+            } catch {
+                noteStatus.textContent = "Не получилось сохранить — скопируй текст вручную.";
+            }
+        }, 300);
     });
-
-    document.getElementById("clear-notes").addEventListener("click", () => {
-      if (!notes.value) {
-        showToast("Заметки уже пусты.");
-        return;
-      }
-
-      if (!confirm("Точно очистить все личные заметки?")) return;
-
-      notes.value = "";
-
-      try {
-        localStorage.removeItem(NOTES_KEY);
-        noteStatus.textContent = "Заметки очищены.";
-      } catch {
-        noteStatus.textContent = "Текст удалён из поля.";
-      }
-
-      showToast("Заметки очищены.");
+    $("clear-notes").addEventListener("click", () => {
+        if (!notes.value) { showToast("Заметок пока нет"); return; }
+        if (!confirm("Удалить все заметки?")) return;
+        notes.value = "";
+        try { localStorage.removeItem(STORAGE.notes); } catch {}
+        noteStatus.textContent = "";
+        showToast("Заметки удалены");
     });
-
-
-
-    // Персональные функции SACVEK PORTAL
-    const STORAGE = { favorites: 'sacvek-favorites-v1', recent: 'sacvek-recent-v1', settings: 'sacvek-settings-v1' };
-    const safeRead = (key, fallback) => { try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; } catch { return fallback; } };
-    const safeWrite = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
-    const projectCards = [...document.querySelectorAll('.project-card')];
-    projects.forEach((project, i) => { project.id = 'sacvek-project-' + i; project.card = projectCards[i] || null; if (project.card) { project.card.dataset.projectIndex = String(i); const fav = document.createElement('button'); fav.type = 'button'; fav.className = 'favorite-button'; fav.setAttribute('aria-label', 'Добавить в избранное: ' + project.name); fav.title = 'Добавить в избранное'; fav.innerHTML = '☆'; project.card.appendChild(fav); } });
-    let favorites = safeRead(STORAGE.favorites, []);
-    let recent = safeRead(STORAGE.recent, []);
-    let currentProjectIndex = -1;
-    const projectModal = document.getElementById('project-modal');
-    const settingsModal = document.getElementById('settings-modal');
-
-    function openModal(modal) { modal.classList.add('open'); document.body.style.overflow = 'hidden'; const close = modal.querySelector('[data-close-modal]'); if (close) close.focus(); }
-    function closeModal(modal) { modal.classList.remove('open'); if (!document.querySelector('.modal-backdrop.open')) document.body.style.overflow = ''; }
-    document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.closest('.modal-backdrop'))));
-    document.querySelectorAll('.modal-backdrop').forEach(modal => modal.addEventListener('click', e => { if (e.target === modal) closeModal(modal); }));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-backdrop.open').forEach(closeModal); });
-
-    function recordRecent(index) {
-      recent = [index, ...recent.filter(item => item !== index)].slice(0, 6);
-      safeWrite(STORAGE.recent, recent); renderPersonalLists();
-    }
-    function openProject(index) {
-      const project = projects[index]; if (!project) return;
-      currentProjectIndex = index; recordRecent(index);
-      document.getElementById('project-modal-title').textContent = project.name;
-      document.getElementById('project-modal-description').textContent = project.description;
-      const link = document.getElementById('project-modal-link'); link.href = project.url;
-      updateModalFavorite(); openModal(projectModal);
-    }
-    function toggleFavorite(index) {
-      favorites = favorites.includes(index) ? favorites.filter(i => i !== index) : [index, ...favorites];
-      safeWrite(STORAGE.favorites, favorites); renderPersonalLists(); updateFavoriteButtons(); updateModalFavorite();
-      showToast(favorites.includes(index) ? 'Добавлено в избранное 💜' : 'Удалено из избранного');
-    }
-    function updateFavoriteButtons() {
-      projectCards.forEach((card, index) => { const btn = card.querySelector('.favorite-button'); if (!btn) return; const active = favorites.includes(index); btn.classList.toggle('is-favorite', active); btn.innerHTML = active ? '★' : '☆'; btn.title = active ? 'Убрать из избранного' : 'Добавить в избранное'; btn.setAttribute('aria-label', (active ? 'Убрать из избранного: ' : 'Добавить в избранное: ') + projects[index].name); });
-    }
-    function updateModalFavorite() { const btn = document.getElementById('project-modal-favorite'); const active = favorites.includes(currentProjectIndex); btn.textContent = active ? '★ В избранном' : '☆ В избранное'; }
-    function renderPersonalLists() {
-      const favoritesSection = document.getElementById('favorites-section'), recentSection = document.getElementById('recent-section');
-      const render = (indices, targetId, section) => { const target = document.getElementById(targetId); target.replaceChildren(); section.hidden = indices.length === 0; indices.forEach(index => { const project = projects[index]; if (!project) return; const item = document.createElement('div'); item.className = 'mini-project'; const info = document.createElement('div'); info.className = 'mini-project-info'; const name = document.createElement('strong'); name.textContent = project.name; const desc = document.createElement('small'); desc.textContent = project.description; info.append(name, desc); const open = document.createElement('button'); open.className = 'icon-button'; open.type = 'button'; open.textContent = '↗'; open.title = 'Подробности проекта'; open.addEventListener('click', () => openProject(index)); item.append(info, open); if (targetId === 'favorites-list') { const remove = document.createElement('button'); remove.className = 'icon-button'; remove.type = 'button'; remove.textContent = '★'; remove.title = 'Убрать из избранного'; remove.addEventListener('click', () => toggleFavorite(index)); item.append(remove); } target.append(item); }); };
-      render(favorites, 'favorites-list', favoritesSection); render(recent, 'recent-list', recentSection);
-    }
-    projectCards.forEach((card, index) => {
-      card.addEventListener('click', e => {
-        if (e.target.closest('a,button,input,textarea,select')) return;
-        openProject(index);
-      });
-      card.querySelector('.favorite-button')?.addEventListener('click', e => { e.stopPropagation(); toggleFavorite(index); });
-      card.querySelectorAll('a').forEach(link => link.addEventListener('click', () => recordRecent(index)));
-    });
-    document.getElementById('project-modal-favorite').addEventListener('click', () => { if (currentProjectIndex >= 0) toggleFavorite(currentProjectIndex); });
-    document.getElementById('clear-recent').addEventListener('click', () => { recent = []; safeWrite(STORAGE.recent, recent); renderPersonalLists(); showToast('История просмотров очищена'); });
-    document.getElementById('open-settings').addEventListener('click', () => openModal(settingsModal));
 
     const palettes = {
-      purple: { purple: '#bd43f4', pink: '#e27bff', glow: 'rgba(189,67,244,.2)' },
-      blue: { purple: '#4d8dff', pink: '#79c7ff', glow: 'rgba(77,141,255,.2)' },
-      green: { purple: '#31c48d', pink: '#8bffd3', glow: 'rgba(49,196,141,.2)' },
-      pink: { purple: '#ed4f9b', pink: '#ff9fce', glow: 'rgba(237,79,155,.2)' }
+        purple: { label: "Фиолетовый", accent: "#b69cff", b1: "#6d28d9", b2: "#c026d3", b3: "#3730a3" },
+        blue: { label: "Синий", accent: "#7cc0ff", b1: "#1d4ed8", b2: "#0891b2", b3: "#4338ca" },
+        green: { label: "Зелёный", accent: "#6ee7b7", b1: "#047857", b2: "#0e7490", b3: "#166534" },
+        pink: { label: "Розовый", accent: "#ff9ecb", b1: "#be185d", b2: "#9333ea", b3: "#e11d48" }
     };
-    function applySettings(settings) {
-      const palette = palettes[settings.accent] || palettes.purple;
-      Object.entries(palette).forEach(([key, value]) => document.documentElement.style.setProperty('--' + key, value));
-      document.body.classList.toggle('reduce-motion', settings.motion === false);
-      document.body.classList.toggle('reduce-glow', settings.glow === false);
-      document.getElementById('accent-setting').value = palettes[settings.accent] ? settings.accent : 'purple';
-      document.getElementById('motion-setting').checked = settings.motion !== false;
-      document.getElementById('glow-setting').checked = settings.glow !== false;
-    }
-    let settings = { accent: 'purple', motion: true, glow: true, ...safeRead(STORAGE.settings, {}) };
-    applySettings(settings);
-    function saveSettings() { settings = { accent: document.getElementById('accent-setting').value, motion: document.getElementById('motion-setting').checked, glow: document.getElementById('glow-setting').checked }; safeWrite(STORAGE.settings, settings); applySettings(settings); }
-    ['accent-setting', 'motion-setting', 'glow-setting'].forEach(id => document.getElementById(id).addEventListener('change', saveSettings));
-    renderPersonalLists(); updateFavoriteButtons();
 
-    // Фирменная страница 404 работает на хостинге, который направляет неизвестные URL на этот HTML.
-    
-    // Заставка не задерживает посетителя дольше 1,1 секунды; уважает настройку уменьшения движения.
-    window.addEventListener('load', () => setTimeout(() => document.getElementById('portal-preloader').classList.add('done'), 1050));
-
-    // Случайные фразы
-    const quotes = [
-      "Каждый большой проект начинается с одной идеи.",
-      "Исследуй. Создавай. Развивай SACVEK.",
-      "Даже маленький шаг открывает новый маршрут.",
-      "Твоя следующая идея может изменить всю вселенную.",
-      "Не стой у портала — открывай новые возможности.",
-      "Создавай своё, а остальное оставь за пределами галактики.",
-      "Новая цель. Новый уровень. Новая глава SACVEK."
-    ];
-
-    let previousQuote = -1;
-
-    document.getElementById("quote-button").addEventListener("click", () => {
-      let index;
-
-      do {
-        index = Math.floor(Math.random() * quotes.length);
-      } while (quotes.length > 1 && index === previousQuote);
-
-      previousQuote = index;
-      document.getElementById("quote-text").textContent = quotes[index];
+    const swatches = $("accent-setting");
+    Object.entries(palettes).forEach(([key, pal]) => {
+        const s = document.createElement("button");
+        s.type = "button";
+        s.className = "swatch";
+        s.style.setProperty("--c", pal.accent);
+        s.dataset.accent = key;
+        s.setAttribute("role", "radio");
+        s.setAttribute("aria-label", pal.label);
+        s.title = pal.label;
+        s.addEventListener("click", () => { settings.accent = key; saveSettings(); });
+        swatches.append(s);
     });
-  </script>
+
+    let settings = { accent: "purple", motion: true, glow: true, ...safeRead(STORAGE.settings, {}) };
+    if (!palettes[settings.accent]) settings.accent = "purple";
+
+    function applySettings() {
+        const pal = palettes[settings.accent];
+        ["accent", "b1", "b2", "b3"].forEach(k => document.documentElement.style.setProperty("--" + k, pal[k]));
+        swatches.querySelectorAll(".swatch").forEach(s => s.setAttribute("aria-checked", String(s.dataset.accent === settings.accent)));
+        document.body.classList.toggle("reduce-motion", settings.motion === false);
+        document.body.classList.toggle("reduce-glow", settings.glow === false);
+        $("motion-setting").checked = settings.motion !== false;
+        $("glow-setting").checked = settings.glow !== false;
+    }
+    function saveSettings() {
+        settings.motion = $("motion-setting").checked;
+        settings.glow = $("glow-setting").checked;
+        safeWrite(STORAGE.settings, settings);
+        applySettings();
+    }
+    $("motion-setting").addEventListener("change", saveSettings);
+    $("glow-setting").addEventListener("change", saveSettings);
+    $("open-settings").addEventListener("click", () => openModal($("settings-modal")));
+
+    applySettings();
+    renderLists();
+    updateFavoriteUI();
+
+    const quotes = [
+        "Лучше сделать криво, чем не сделать вообще.",
+        "Маленькие шаги тоже считаются.",
+        "Сначала сделай, потом сделай красиво.",
+        "Идея, которую не записал, — потерянная идея.",
+        "Отдых — тоже часть работы.",
+        "Не сравнивай свой первый шаг с чужим сотым.",
+        "Начать проще, чем кажется.",
+        "Готово лучше, чем идеально.",
+        "Если долго не получается — сделай перерыв, а не глупость.",
+        "Ошибки — это просто черновики.",
+        "Делай для себя, а не для лайков.",
+        "Сегодня можно сделать немного. Главное — не ноль.",
+        "Скучная работа тоже двигает вперёд.",
+        "Не жди настроения, начни — и оно придёт.",
+        "Хорошая идея может подождать до утра. Плохая — тем более.",
+        "Сохраняй файлы чаще, чем думаешь.",
+        "Сложное — это много простого подряд.",
+        "Спроси, если не знаешь. Это быстрее, чем гадать.",
+        "Пятнадцать минут в день — уже привычка.",
+        "Не обязательно знать весь путь, чтобы сделать первый шаг.",
+        "Выспаться — тоже продуктивно.",
+        "Проще удалить лишнее, чем добавить нужное.",
+        "Чужое мнение — совет, а не приказ.",
+        "Вчерашний ты — единственный, с кем стоит соревноваться.",
+        "Иногда лучший план — просто попробовать.",
+        "Если не нравится результат — поменяй способ, а не цель.",
+        "Мелочи складываются в большое.",
+        "Закончи одно, прежде чем начинать три новых.",
+        "Тишина и чай решают больше проблем, чем кажется.",
+        "Твой темп — нормальный темп.",
+        "Никто не начинал сразу хорошо.",
+        "Записывай, что сделал за день. Получится больше, чем казалось.",
+        "Сомневаешься — сделай маленькую версию.",
+        "Отдыхать не стыдно.",
+        "Важное сначала, срочное потом.",
+        "Каждый баг чему-то учит.",
+        "Лучше спросить глупость, чем сделать глупость."
+    ];
+    let lastQuote = 0;
+    $("quote-button").addEventListener("click", () => {
+        let i;
+        do { i = Math.floor(Math.random() * quotes.length); } while (i === lastQuote);
+        lastQuote = i;
+        $("quote-text").textContent = quotes[i];
+    });
+
+    const hidePreloader = () => $("preloader").classList.add("done");
+    window.addEventListener("load", () => setTimeout(hidePreloader, settings.motion === false ? 0 : 300));
+    setTimeout(hidePreloader, 2500);
+</script>
 </body>
 </html>
